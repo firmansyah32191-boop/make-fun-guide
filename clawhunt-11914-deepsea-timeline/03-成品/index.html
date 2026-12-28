@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>深蓝档案 · 虚构深海研究所 1876—2026 一百五十年下潜史</title>
+<style>
+  :root{
+    --ink:#eaf6ff; --muted:#9fc3dd; --panel:rgba(6,32,56,.82); --panel2:rgba(8,42,72,.92);
+    --line:rgba(140,200,240,.28); --accent:#4dd8ff;
+    --c-manned:#ffb454; --c-unmanned:#4dd8ff; --c-ship:#8fe388; --c-net:#c792ff; --c-bio:#ff7aa8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    color:var(--ink); overflow:hidden; display:flex; flex-direction:column;
+    background:linear-gradient(180deg,#7fc6e8 0%,#2e7fb8 12%,#14507f 30%,#0a3460 52%,#051f42 74%,#020b1e 100%);
+  }
+  header{
+    padding:10px 18px 8px; display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;
+    background:linear-gradient(180deg,rgba(4,26,48,.55),rgba(4,26,48,0));
+  }
+  header h1{font-size:21px;margin:0;letter-spacing:.06em;text-shadow:0 1px 8px rgba(0,20,40,.6)}
+  header h1 .sub{font-size:13px;color:var(--muted);font-weight:400;letter-spacing:.12em;margin-left:8px}
+  header .fict{font-size:11px;color:#cfeaff;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:rgba(6,32,56,.45)}
+  #toolbar{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 18px 10px;
+  }
+  button,select,input[type="search"]{
+    font:inherit;font-size:13px;color:var(--ink);background:var(--panel);
+    border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;
+  }
+  button:hover,select:hover{border-color:var(--accent)}
+  button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  #playBtn{min-width:96px;background:rgba(10,80,120,.9);font-weight:600}
+  input[type="search"]{cursor:text;width:190px}
+  input[type="search"]::placeholder{color:var(--muted)}
+  .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;opacity:.45}
+  .chip.on{opacity:1}
+  .chip .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .chip .n{color:var(--muted);font-size:11px}
+  #stats{margin-left:auto;display:flex;gap:16px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  #stats b{color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+  main{flex:1;display:flex;min-height:0}
+  #stage{position:relative;flex:1;min-width:0;overflow:hidden;cursor:grab;touch-action:none}
+  #stage.dragging{cursor:grabbing}
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .depth-label,.year-tick{
+    position:absolute;pointer-events:none;font-size:11px;color:rgba(220,242,255,.85);
+    text-shadow:0 1px 4px rgba(0,10,30,.8);font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .depth-label{left:8px;transform:translateY(-50%);z-index:6;background:rgba(3,20,40,.55);padding:1px 5px;border-radius:4px}
+  .depth-label::after{content:"";display:inline-block;width:14px;border-top:1px dashed rgba(200,235,255,.5);margin-left:5px;vertical-align:middle}
+  .year-tick{bottom:6px;transform:translateX(-50%)}
+  #cursorBadge{
+    position:absolute;top:10px;transform:translateX(-50%);pointer-events:none;
+    background:rgba(4,30,54,.88);border:1px solid var(--accent);color:#dff4ff;
+    border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;
+    box-shadow:0 0 14px rgba(77,216,255,.35);
+  }
+  #minimapWrap{
+    position:absolute;left:12px;bottom:26px;background:rgba(3,20,40,.78);
+    border:1px solid var(--line);border-radius:10px;padding:6px 8px 4px;backdrop-filter:blur(3px);
+  }
+  #minimapWrap .cap{font-size:10px;color:var(--muted);letter-spacing:.14em;margin-bottom:2px}
+  #minimap{display:block;cursor:pointer}
+  #zoomCtl{position:absolute;right:12px;bottom:26px;display:flex;gap:6px;align-items:center}
+  #zoomVal{font-size:12px;color:var(--muted);min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+  #hint{position:absolute;right:12px;top:10px;font-size:11px;color:rgba(210,238,255,.75);text-shadow:0 1px 4px rgba(0,10,30,.8);pointer-events:none;text-align:right;line-height:1.7}
+  aside{
+    width:318px;flex:none;background:var(--panel2);border-left:1px solid var(--line);
+    padding:16px 18px;overflow-y:auto;backdrop-filter:blur(4px);
+  }
+  aside .kicker{font-size:11px;letter-spacing:.22em;color:var(--muted)}
+  aside h2{font-size:19px;margin:6px 0 4px;line-height:1.35}
+  aside .yearbig{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+  aside .meta{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13px;margin:12px 0}
+  aside .meta dt{color:var(--muted)}
+  aside .meta dd{margin:0}
+  aside p{font-size:13.5px;line-height:1.75;color:#d8efff}
+  .cat-tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;border:1px solid}
+  .depthbar{height:8px;border-radius:4px;background:linear-gradient(90deg,#9fdcf5,#2e7fb8 35%,#0a3460 70%,#020b1e);position:relative;margin:8px 0 4px}
+  .depthbar i{position:absolute;top:-3px;width:3px;height:14px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff}
+  .depthscale{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}
+  aside .navrow{display:flex;gap:8px;margin-top:16px}
+  aside .navrow button{flex:1}
+  /* SVG 节点 */
+  .node{cursor:pointer}
+  .node circle.core{stroke:rgba(255,255,255,.85);stroke-width:1.4;vector-effect:non-scaling-stroke}
+  .node circle.halo{fill:none;stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:0}
+  .node.lit circle.halo{opacity:.55}
+  .node.dim{opacity:.22}
+  .node.hidden{display:none}
+  .node.selected circle.core{stroke:#fff;stroke-width:2.6}
+  .node.selected circle.halo{opacity:1;stroke:#fff}
+  .node text{fill:#eaf6ff;paint-order:stroke;stroke:rgba(2,16,36,.75);stroke-width:3px;pointer-events:none}
+  .node .yr{font-size:calc(11px / var(--z,1));font-weight:600;text-anchor:middle}
+  .node .ti{font-size:calc(12px / var(--z,1));text-anchor:middle;display:none}
+  #scene.zoom-mid .node .ti.imp5{display:block}
+  #scene.zoom-high .node .ti{display:block}
+  .node.selected .ti,.node:hover .ti{display:block}
+  #scene.zoom-low .node .yr.imp-low{display:none}
+  #scene.zoom-fit .node .yr.imp-mid{display:none}
+  .depth-line{stroke:rgba(190,230,255,.34);stroke-dasharray:5 6;vector-effect:non-scaling-stroke}
+  .surface-line{stroke:rgba(255,255,255,.75);stroke-width:1.6;vector-effect:non-scaling-stroke}
+  .grid-line{stroke:rgba(160,215,255,.13);vector-effect:non-scaling-stroke}
+  #pathBase{fill:none;stroke:rgba(200,235,255,.28);stroke-width:1.6;vector-effect:non-scaling-stroke}
+  #pathGlow{fill:none;stroke:url(#pathGrad);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+    vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px rgba(120,220,255,.8))}
+  #cursorLine{stroke:rgba(255,255,255,.65);stroke-width:1.4;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
+  .bubble{fill:rgba(220,245,255,.35)}
+  @media (max-width:820px){
+    aside{width:240px}
+    header h1{font-size:16px}
+    #hint{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #pathGlow{filter:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>深蓝档案<span class="sub">虚构深海研究所 · 1876—2026 · 一百五十年下潜史</span></h1>
+  <span class="fict">虚构机构与事件 · 数据为原创虚构</span>
+</header>
+
+<div id="toolbar" role="toolbar" aria-label="时间线控制">
+  <button id="playBtn" aria-label="播放或暂停">▶ 播放</button>
+  <label style="font-size:12.5px;color:var(--muted)">速度
+    <select id="speedSel" aria-label="播放速度">
+      <option value="0.5">0.5×</option>
+      <option value="1" selected>1×</option>
+      <option value="2">2×</option>
+      <option value="4">4×</option>
+    </select>
+  </label>
+  <span id="chips" role="group" aria-label="类别筛选"></span>
+  <input type="search" id="searchBox" placeholder="搜索标题 / 船名 / 年份…" aria-label="搜索里程碑">
+  <div id="stats" aria-live="polite">
+    <span>里程碑 <b id="stCount">–</b></span>
+    <span>当前可见 <b id="stVisible">–</b></span>
+    <span>可见最大深度 <b id="stDepth">–</b></span>
+    <span>年份 <b id="stYear">–</b></span>
+  </div>
+</div>
+
+<main>
+  <div id="stage">
+    <svg id="scene" role="img" aria-label="深海探索时间线：横轴为年份，纵轴为下潜深度">
+      <defs>
+        <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a8dcf2" stop-opacity=".55"/>
+          <stop offset=".14" stop-color="#3d93c4" stop-opacity=".45"/>
+          <stop offset=".38" stop-color="#14507f" stop-opacity=".5"/>
+          <stop offset=".68" stop-color="#07294f" stop-opacity=".62"/>
+          <stop offset="1" stop-color="#01060f" stop-opacity=".85"/>
+        </linearGradient>
+        <linearGradient id="pathGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ffe1a8"/>
+          <stop offset=".5" stop-color="#4dd8ff"/>
+          <stop offset="1" stop-color="#c792ff"/>
+        </linearGradient>
+        <radialGradient id="glowGrad">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <g id="world">
+        <rect id="seaRect" fill="url(#seaGrad)"></rect>
+        <g id="gridG"></g>
+        <g id="bubblesG"></g>
+        <path id="pathBase"></path>
+        <path id="pathGlow"></path>
+        <line id="cursorLine"></line>
+        <g id="nodesG"></g>
+      </g>
+    </svg>
+    <div id="depthLabels"></div>
+    <div id="yearTicks"></div>
+    <div id="cursorBadge">2026</div>
+    <div id="hint">拖拽平移 · 滚轮缩放（0.5–8×）<br>← → 切换里程碑 · 空格播放/暂停</div>
+    <div id="minimapWrap"><div class="cap">全景 · 年份 × 深度</div>
+      <svg id="minimap" width="228" height="88" aria-label="小地图"></svg>
+    </div>
+    <div id="zoomCtl">
+      <button id="zoomOut" aria-label="缩小">−</button>
+      <span id="zoomVal">1.00×</span>
+      <button id="zoomIn" aria-label="放大">＋</button>
+      <button id="zoomReset">复位</button>
+    </div>
+  </div>
+
+  <aside id="detail" aria-live="polite">
+    <div class="kicker">里程碑详情</div>
+    <div class="yearbig" id="dYear">—</div>
+    <h2 id="dTitle">—</h2>
+    <span class="cat-tag" id="dCat">—</span>
+    <dl class="meta">
+      <dt>最大深度</dt><dd id="dDepth">—</dd>
+      <dt>船只 / 仪器</dt><dd id="dVessel">—</dd>
+      <dt>重要度</dt><dd id="dImp">—</dd>
+    </dl>
+    <div class="depthbar"><i id="dDepthMark"></i></div>
+    <div class="depthscale"><span>海面 0m</span><span>4000m</span><span>海沟 11000m</span></div>
+    <p id="dSummary">点击任意节点查看详情。</p>
+    <div class="navrow">
+      <button id="prevBtn">← 上一条</button>
+      <button id="nextBtn">下一条 →</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+"use strict";
+/* 数据与 02-素材/milestones.json 完全一致（内嵌以保证单文件零依赖、file:// 可运行）。
+   机构「沧溟深海研究所」及全部船只、潜器、地名与事件均为虚构。 */
+const DATA = [
+  {
+    "id": "d01",
+    "year": 1876,
+    "title": "「沧溟号」首航·拖网测深",
+    "category": "科考船",
+    "depth_m": 1200,
+    "vessel": "沧溟号（风帆科考船）",
+    "summary": "研究所前身「沧溟测海局」以改装风帆船完成首次系统拖网与钢缆测深，绘出第一张千米等深线草图。",
+    "importance": 5
+  },
+  {
+    "id": "d02",
+    "year": 1883,
+    "title": "首获发光章鱼标本",
+    "category": "深海生物发现",
+    "depth_m": 850,
+    "vessel": "沧溟号拖网",
+    "summary": "拖网在850米处采获带发光器的章鱼标本，研究所生物标本馆由此开馆，编号001。",
+    "importance": 3
+  },
+  {
+    "id": "d03",
+    "year": 1887,
+    "title": "首座海底温度锚系站",
+    "category": "海底观测网",
+    "depth_m": 600,
+    "vessel": "锚系温度计串",
+    "summary": "在陆坡布放首串锚系温度计，靠定期回收读取深层水温，观测网的雏形诞生。",
+    "importance": 3
+  },
+  {
+    "id": "d04",
+    "year": 1891,
+    "title": "钢缆测深突破两千米",
+    "category": "科考船",
+    "depth_m": 2400,
+    "vessel": "沧溟号·蒸汽绞车",
+    "summary": "换装蒸汽绞车与单股钢缆后，测深纪录推进到2400米，单站作业时间缩短一半。",
+    "importance": 3
+  },
+  {
+    "id": "d05",
+    "year": 1898,
+    "title": "首台系留水下相机",
+    "category": "无人潜器",
+    "depth_m": 320,
+    "vessel": "系留式水下摄影机「萤一号」",
+    "summary": "镁光灯与玻璃干版组成的系留相机在320米拍下首张海底照片，画面里有一只海星。",
+    "importance": 4
+  },
+  {
+    "id": "d06",
+    "year": 1901,
+    "title": "硬式潜水装甲试验",
+    "category": "载人下潜",
+    "depth_m": 90,
+    "vessel": "硬式潜水装甲「甲胄一号」",
+    "summary": "铰接式硬质装甲载人下潜至90米并完成抓取试验，因关节漏水未再深入。",
+    "importance": 2
+  },
+  {
+    "id": "d07",
+    "year": 1905,
+    "title": "冷泉生物群落初记",
+    "category": "深海生物发现",
+    "depth_m": 980,
+    "vessel": "沧溟号拖网",
+    "summary": "在980米泥火山附近记录到以化能合成为生的贝类群落，报告在当时被视为误记。",
+    "importance": 3
+  },
+  {
+    "id": "d08",
+    "year": 1912,
+    "title": "声学测深仪上船",
+    "category": "科考船",
+    "depth_m": 3600,
+    "vessel": "回声测深仪（试验型）",
+    "summary": "回声测深让航行中连续测深成为可能，沧溟海沟的轮廓第一次被完整勾勒。",
+    "importance": 4
+  },
+  {
+    "id": "d09",
+    "year": 1919,
+    "title": "钢球观测舱首潜",
+    "category": "载人下潜",
+    "depth_m": 180,
+    "vessel": "系留钢球观测舱「观澜球」",
+    "summary": "两名观察员乘钢球下潜180米，透过石英舷窗目睹中层发光生物带。",
+    "importance": 3
+  },
+  {
+    "id": "d10",
+    "year": 1922,
+    "title": "环洋测深航次",
+    "category": "科考船",
+    "depth_m": 2900,
+    "vessel": "望海号（蒸汽科考船）",
+    "summary": "历时十一个月的环洋航次完成214个测深站，出版研究所首部深海图集。",
+    "importance": 3
+  },
+  {
+    "id": "d11",
+    "year": 1926,
+    "title": "巨型管水母影像记录",
+    "category": "深海生物发现",
+    "depth_m": 2200,
+    "vessel": "系留相机「萤二号」",
+    "summary": "系留相机在2200米拍到长逾十米的管水母群，照片登上当年的研究所年报封面。",
+    "importance": 3
+  },
+  {
+    "id": "d12",
+    "year": 1932,
+    "title": "深潜球下潜640米",
+    "category": "载人下潜",
+    "depth_m": 640,
+    "vessel": "深潜球「观澜二号」",
+    "summary": "加厚钢球与电话缆使载人下潜首次突破600米，观察员记录到雪花般的海雪。",
+    "importance": 4
+  },
+  {
+    "id": "d13",
+    "year": 1935,
+    "title": "发光浮游生物图谱",
+    "category": "深海生物发现",
+    "depth_m": 1100,
+    "vessel": "分层拖网",
+    "summary": "历时三年的分层采样汇成首部发光浮游生物图谱，收录虚构海域物种112种。",
+    "importance": 2
+  },
+  {
+    "id": "d14",
+    "year": 1938,
+    "title": "系留机器人「小蟹一号」",
+    "category": "无人潜器",
+    "depth_m": 900,
+    "vessel": "系留取样机器人「小蟹一号」",
+    "summary": "带机械爪的系留机器人在900米抓回岩石样本，无人作业时代开启。",
+    "importance": 3
+  },
+  {
+    "id": "d15",
+    "year": 1941,
+    "title": "水听器监听站建成",
+    "category": "海底观测网",
+    "depth_m": 1400,
+    "vessel": "海底水听器阵列",
+    "summary": "布设于海峡的水听器阵列开始长期监听，积累了最早的深海声景档案。",
+    "importance": 2
+  },
+  {
+    "id": "d16",
+    "year": 1947,
+    "title": "「望海号」科考船入列",
+    "category": "科考船",
+    "depth_m": 4800,
+    "vessel": "望海号（战后改装科考船）",
+    "summary": "战后首艘专用科考船入列，配备深海绞车与湿式实验室，作业深度达4800米。",
+    "importance": 3
+  },
+  {
+    "id": "d17",
+    "year": 1953,
+    "title": "自航深潜器「沧龙一号」",
+    "category": "载人下潜",
+    "depth_m": 1800,
+    "vessel": "载人深潜器「沧龙一号」",
+    "summary": "汽油浮筒式深潜器实现自航下潜1800米，载人作业从系留走向自由航行。",
+    "importance": 5
+  },
+  {
+    "id": "d18",
+    "year": 1956,
+    "title": "电视摄像拖体首航",
+    "category": "无人潜器",
+    "depth_m": 2000,
+    "vessel": "电视摄像拖体「瞳一号」",
+    "summary": "拖体把2000米深的海底画面实时传回母船，科学家第一次在甲板上「看」深海。",
+    "importance": 3
+  },
+  {
+    "id": "d19",
+    "year": 1959,
+    "title": "深渊狮子鱼新种命名",
+    "category": "深海生物发现",
+    "depth_m": 3100,
+    "vessel": "沧龙一号采样篮",
+    "summary": "沧龙一号带回的狮子鱼被命名为新种，成为研究所的吉祥物原型。",
+    "importance": 3
+  },
+  {
+    "id": "d20",
+    "year": 1961,
+    "title": "深海钻探船「岩心号」",
+    "category": "科考船",
+    "depth_m": 5400,
+    "vessel": "岩心号（深海钻探船）",
+    "summary": "动力定位钻探船在5400米水深取回首根百米岩心，开启海底地质年代研究。",
+    "importance": 4
+  },
+  {
+    "id": "d21",
+    "year": 1964,
+    "title": "无缆水下机器人首航",
+    "category": "无人潜器",
+    "depth_m": 2600,
+    "vessel": "无缆水下机器人「游侠一号」",
+    "summary": "靠声学指令导航的无缆机器人完成2600米巡航，AUV的雏形就此诞生。",
+    "importance": 4
+  },
+  {
+    "id": "d22",
+    "year": 1968,
+    "title": "「沧龙二号」抵达深海平原",
+    "category": "载人下潜",
+    "depth_m": 4200,
+    "vessel": "载人深潜器「沧龙二号」",
+    "summary": "钛合金耐压壳的沧龙二号载三人抵达4200米深海平原，停留作业六小时。",
+    "importance": 4
+  },
+  {
+    "id": "d23",
+    "year": 1972,
+    "title": "首个海底地震仪阵列",
+    "category": "海底观测网",
+    "depth_m": 3800,
+    "vessel": "海底地震仪（OBS）阵列",
+    "summary": "十二台海底地震仪组成阵列，首次记录到海沟俯冲带的微震活动。",
+    "importance": 3
+  },
+  {
+    "id": "d24",
+    "year": 1974,
+    "title": "中层水下实验室",
+    "category": "载人下潜",
+    "depth_m": 3300,
+    "vessel": "水下实验室「栖渊舱」",
+    "summary": "四名潜航员在3300米的栖渊舱连续居住九天，研究深海平原生态。",
+    "importance": 3
+  },
+  {
+    "id": "d25",
+    "year": 1977,
+    "title": "热液喷口生态系统确认",
+    "category": "深海生物发现",
+    "depth_m": 2600,
+    "vessel": "沧龙二号",
+    "summary": "在熔心海岭2600米处确认不依赖阳光的热液生态系统，改写研究所的教科书。",
+    "importance": 5
+  },
+  {
+    "id": "d26",
+    "year": 1979,
+    "title": "热液区长期监测锚系",
+    "category": "海底观测网",
+    "depth_m": 2900,
+    "vessel": "热液监测锚系",
+    "summary": "锚系在喷口旁连续记录温度与化学组分，捕捉到一次喷口熄灭全过程。",
+    "importance": 3
+  },
+  {
+    "id": "d27",
+    "year": 1981,
+    "title": "「探渊号」六千米级绞车",
+    "category": "科考船",
+    "depth_m": 6000,
+    "vessel": "探渊号科考船",
+    "summary": "探渊号的合成纤维缆绞车使6000米取样成为常规作业，航次效率翻倍。",
+    "importance": 3
+  },
+  {
+    "id": "d28",
+    "year": 1985,
+    "title": "光纤遥控潜器「织网者」",
+    "category": "无人潜器",
+    "depth_m": 4500,
+    "vessel": "ROV「织网者」",
+    "summary": "光纤缆让ROV在4500米传输高清视频与多路传感数据，精细作业成为可能。",
+    "importance": 4
+  },
+  {
+    "id": "d29",
+    "year": 1987,
+    "title": "冷泉贻贝床测绘完成",
+    "category": "深海生物发现",
+    "depth_m": 4800,
+    "vessel": "织网者ROV",
+    "summary": "ROV测绘出延绵三公里的冷泉贻贝床，估算其年龄超过百年。",
+    "importance": 3
+  },
+  {
+    "id": "d30",
+    "year": 1989,
+    "title": "钛合金载人舱首潜",
+    "category": "载人下潜",
+    "depth_m": 5800,
+    "vessel": "载人深潜器「沧龙三号」原型舱",
+    "summary": "整球钛合金载人舱首潜5800米，为后来的7000米级深潜器铺平道路。",
+    "importance": 4
+  },
+  {
+    "id": "d31",
+    "year": 1993,
+    "title": "光缆海底观测站联网",
+    "category": "海底观测网",
+    "depth_m": 5200,
+    "vessel": "光缆海底观测站「澜网一期」",
+    "summary": "海底光缆把5200米的观测站与岸站直连，数据从「回收读取」变为实时回传。",
+    "importance": 5
+  },
+  {
+    "id": "d32",
+    "year": 1995,
+    "title": "「探渊二号」入列",
+    "category": "科考船",
+    "depth_m": 6500,
+    "vessel": "探渊二号科考船",
+    "summary": "探渊二号配备月池与深海吊放系统，成为研究所的主力母船长达二十年。",
+    "importance": 3
+  },
+  {
+    "id": "d33",
+    "year": 1997,
+    "title": "超深渊端足类群落",
+    "category": "深海生物发现",
+    "depth_m": 7400,
+    "vessel": "深海着陆器诱饵相机",
+    "summary": "着陆器在7400米拍到成群端足类围食诱饵，证明超深渊带并非生命荒漠。",
+    "importance": 3
+  },
+  {
+    "id": "d34",
+    "year": 1999,
+    "title": "混合型潜器首航",
+    "category": "无人潜器",
+    "depth_m": 5800,
+    "vessel": "混合型潜器「两栖者」",
+    "summary": "可在AUV巡航与ROV悬停间切换的混合型潜器完成5800米首航。",
+    "importance": 3
+  },
+  {
+    "id": "d35",
+    "year": 2001,
+    "title": "长航时AUV「夜巡者」",
+    "category": "无人潜器",
+    "depth_m": 6800,
+    "vessel": "AUV「夜巡者」",
+    "summary": "夜巡者单次续航突破四十小时，完成6800米海山群的完整测绘。",
+    "importance": 4
+  },
+  {
+    "id": "d36",
+    "year": 2003,
+    "title": "海啸压力传感器阵列",
+    "category": "海底观测网",
+    "depth_m": 4400,
+    "vessel": "海底压力传感器阵列",
+    "summary": "压力阵列与浮标组网，为沿岸城市提供分钟级的海啸预警数据。",
+    "importance": 4
+  },
+  {
+    "id": "d37",
+    "year": 2005,
+    "title": "「沧龙三号」7000米级下潜",
+    "category": "载人下潜",
+    "depth_m": 7000,
+    "vessel": "载人深潜器「沧龙三号」",
+    "summary": "沧龙三号载三人下潜7000米，作业范围覆盖全球绝大部分海底。",
+    "importance": 5
+  },
+  {
+    "id": "d38",
+    "year": 2007,
+    "title": "深海珊瑚林发现",
+    "category": "深海生物发现",
+    "depth_m": 6600,
+    "vessel": "夜巡者AUV测绘",
+    "summary": "AUV声呐在6600米海山发现大面积冷水珊瑚林，随后被划为保护区。",
+    "importance": 3
+  },
+  {
+    "id": "d39",
+    "year": 2008,
+    "title": "「望海二号」动力定位科考船",
+    "category": "科考船",
+    "depth_m": 8000,
+    "vessel": "望海二号科考船",
+    "summary": "全电推进与动力定位让望海二号能在八级海况下保持深海作业。",
+    "importance": 3
+  },
+  {
+    "id": "d40",
+    "year": 2010,
+    "title": "新型浮力材料换装",
+    "category": "载人下潜",
+    "depth_m": 6500,
+    "vessel": "沧龙三号（升级型）",
+    "summary": "空心玻璃微珠浮力材料换装后，沧龙三号的有效载荷提升四成。",
+    "importance": 2
+  },
+  {
+    "id": "d41",
+    "year": 2011,
+    "title": "全海深观测网一期",
+    "category": "海底观测网",
+    "depth_m": 6000,
+    "vessel": "澜网二期观测节点",
+    "summary": "观测网节点推进到6000米，地震、化学与生物传感器同缆回传。",
+    "importance": 4
+  },
+  {
+    "id": "d42",
+    "year": 2013,
+    "title": "AUV集群协同测绘",
+    "category": "无人潜器",
+    "depth_m": 7800,
+    "vessel": "AUV集群「雁阵」",
+    "summary": "五台AUV以声学组网协同测绘7800米海沟坡面，效率为单机的四倍。",
+    "importance": 4
+  },
+  {
+    "id": "d43",
+    "year": 2014,
+    "title": "深渊蜗牛鱼活体影像",
+    "category": "深海生物发现",
+    "depth_m": 8200,
+    "vessel": "深海着陆器高清相机",
+    "summary": "着陆器在8200米拍到蜗牛鱼活体游动影像，刷新研究所的鱼类深度纪录。",
+    "importance": 4
+  },
+  {
+    "id": "d44",
+    "year": 2016,
+    "title": "深海基因组采样站",
+    "category": "海底观测网",
+    "depth_m": 7200,
+    "vessel": "原位采样与测序站",
+    "summary": "海底站实现原位过滤与保存样本，微生物基因组数据经光缆回传岸站。",
+    "importance": 3
+  },
+  {
+    "id": "d45",
+    "year": 2017,
+    "title": "深海着陆器「静默哨兵」",
+    "category": "无人潜器",
+    "depth_m": 9000,
+    "vessel": "深海着陆器「静默哨兵」",
+    "summary": "静默哨兵在9000米连续值守一年，记录海沟底部的沉降颗粒通量。",
+    "importance": 3
+  },
+  {
+    "id": "d46",
+    "year": 2019,
+    "title": "海沟底部生物量普查",
+    "category": "深海生物发现",
+    "depth_m": 8800,
+    "vessel": "着陆器阵列普查",
+    "summary": "十二台着陆器同步普查8800米海沟底部，估算生物量高于预期三倍。",
+    "importance": 3
+  },
+  {
+    "id": "d47",
+    "year": 2020,
+    "title": "「沧龙四号」抵达海沟底部",
+    "category": "载人下潜",
+    "depth_m": 10900,
+    "vessel": "载人深潜器「沧龙四号」",
+    "summary": "沧龙四号载两人抵达沧溟海沟底部10900米，在沟底停留作业五小时。",
+    "importance": 5
+  },
+  {
+    "id": "d48",
+    "year": 2021,
+    "title": "全海深无人潜器「潜渊者」",
+    "category": "无人潜器",
+    "depth_m": 10500,
+    "vessel": "全海深AUV「潜渊者」",
+    "summary": "潜渊者无缆下潜10500米并自主返航，全海深无人作业成为现实。",
+    "importance": 5
+  },
+  {
+    "id": "d49",
+    "year": 2022,
+    "title": "万米级原位实验室",
+    "category": "海底观测网",
+    "depth_m": 10000,
+    "vessel": "万米原位实验室「渊底站」",
+    "summary": "渊底站在10000米长期运行，原位培养超深渊微生物并实时回传数据。",
+    "importance": 4
+  },
+  {
+    "id": "d50",
+    "year": 2024,
+    "title": "超深渊微生物席确认",
+    "category": "深海生物发现",
+    "depth_m": 9600,
+    "vessel": "渊底站采样",
+    "summary": "在9600米确认以化能合成为主的微生物席，拓展了生命能量来源的认知。",
+    "importance": 4
+  },
+  {
+    "id": "d51",
+    "year": 2025,
+    "title": "数字孪生深海观测网",
+    "category": "海底观测网",
+    "depth_m": 9500,
+    "vessel": "澜网数字孪生平台",
+    "summary": "全部观测节点接入数字孪生平台，深海状态可在岸站三维实时复现。",
+    "importance": 3
+  },
+  {
+    "id": "d52",
+    "year": 2026,
+    "title": "百五十年纪念航次",
+    "category": "科考船",
+    "depth_m": 11000,
+    "vessel": "望海二号·纪念航次",
+    "summary": "建所一百五十年纪念航次完成从海面到11000米的全深度剖面观测。",
+    "importance": 5
+  }
+];
+
+const CATS = {
+  "载人下潜":"#ffb454", "无人潜器":"#4dd8ff", "科考船":"#8fe388",
+  "海底观测网":"#c792ff", "深海生物发现":"#ff7aa8"
+};
+const Y0=1876, Y1=2026, DMAX=11000;
+const WORLD_W=2200, WORLD_H=1400, SURFACE_Y=46;
+const DEPTH_LINES=[0,200,1000,4000,6000,10000];
+const ZMIN=0.5, ZMAX=8;
+
+const xOf = y => (y-Y0)/(Y1-Y0)*WORLD_W;
+const yOf = d => SURFACE_Y + Math.pow(Math.max(d,0)/DMAX, 0.55)*(WORLD_H-SURFACE_Y-56);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+const stage=document.getElementById("stage"), scene=document.getElementById("scene"),
+      world=document.getElementById("world"), nodesG=document.getElementById("nodesG"),
+      gridG=document.getElementById("gridG"), bubblesG=document.getElementById("bubblesG"),
+      pathBase=document.getElementById("pathBase"), pathGlow=document.getElementById("pathGlow"),
+      cursorLine=document.getElementById("cursorLine"), badge=document.getElementById("cursorBadge");
+const SVGNS="http://www.w3.org/2000/svg";
+const el=(tag,attrs,parent)=>{const n=document.createElementNS(SVGNS,tag);
+  for(const k in attrs)n.setAttribute(k,attrs[k]); if(parent)parent.appendChild(n); return n;};
+
+const items=[...DATA].sort((a,b)=>a.year-b.year||a.depth_m-b.depth_m);
+items.forEach(d=>{d.x=xOf(d.year); d.y=yOf(d.depth_m);});
+
+/* ---- 场景底图：海水渐变区、海面线、深度线、年份网格、气泡 ---- */
+const seaRect=document.getElementById("seaRect");
+seaRect.setAttribute("x",-400); seaRect.setAttribute("y",SURFACE_Y);
+seaRect.setAttribute("width",WORLD_W+800); seaRect.setAttribute("height",WORLD_H-SURFACE_Y+300);
+DEPTH_LINES.forEach(d=>{
+  el("line",{x1:-400,x2:WORLD_W+400,y1:yOf(d),y2:yOf(d),
+    "class":d===0?"surface-line":"depth-line"},gridG);
+});
+for(let y=Y0;y<=Y1;y+=25){
+  el("line",{x1:xOf(y),x2:xOf(y),y1:SURFACE_Y,y2:WORLD_H-20,"class":"grid-line"},gridG);
+}
+/* 确定性伪随机气泡（固定种子，保证每次渲染一致） */
+let seed=1876; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+for(let i=0;i<130;i++){
+  const bx=rnd()*WORLD_W, by=SURFACE_Y+20+Math.pow(rnd(),1.6)*(WORLD_H-SURFACE_Y-80);
+  el("circle",{cx:bx,cy:by,r:(0.8+rnd()*2.6).toFixed(1),"class":"bubble",
+    opacity:(0.25+rnd()*0.6).toFixed(2)},bubblesG);
+}
+
+/* ---- 节点 ---- */
+const nodeEls=new Map();
+items.forEach((d,i)=>{
+  const g=el("g",{"class":"node lit","data-id":d.id},nodesG);
+  const r=4.5+d.importance*1.5;
+  el("circle",{cx:d.x,cy:d.y,r:r+6,"class":"halo",stroke:CATS[d.category]},g);
+  el("circle",{cx:d.x,cy:d.y,r:r,"class":"core",fill:CATS[d.category]},g);
+  const yr=el("text",{x:d.x,y:d.y-r-7,"class":"yr"+(d.importance<3?" imp-low":d.importance===3?" imp-mid":"")},g);
+  yr.textContent=d.year;
+  const ti=el("text",{x:d.x,y:d.y+r+16,"class":"ti"+(d.importance>=5?" imp5":"")},g);
+  ti.textContent=d.title.length>16?d.title.slice(0,16)+"…":d.title;
+  const t=el("title",{},g); t.textContent=`${d.year} · ${d.title}（${d.depth_m}m）`;
+  g.addEventListener("click",ev=>{ev.stopPropagation();select(d.id,true);});
+  nodeEls.set(d.id,g);
+});
+
+/* ---- 状态 ---- */
+const state={
+  zoom:1, tx:0, ty:0, cursor:Y1, playing:false, speed:1,
+  cats:new Set(Object.keys(CATS)), query:"", selected:null, raf:0, lastTs:0
+};
+const visibleItems=()=>items.filter(d=>state.cats.has(d.category)&&
+  (!state.query||(d.title+d.summary+d.vessel+d.category+d.year).toLowerCase().includes(state.query)));
+
+/* ---- 连线（按年份顺序连接当前可见节点，播放时生长） ---- */
+let pathPts=[], pathCum=[], pathTotal=0;
+function rebuildPath(){
+  pathPts=visibleItems().map(d=>({x:d.x,y:d.y,year:d.year}));
+  const dstr=pathPts.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");
+  pathBase.setAttribute("d",dstr); pathGlow.setAttribute("d",dstr);
+  pathCum=[0]; pathTotal=0;
+  for(let i=1;i<pathPts.length;i++){
+    pathTotal+=Math.hypot(pathPts[i].x-pathPts[i-1].x,pathPts[i].y-pathPts[i-1].y);
+    pathCum.push(pathTotal);
+  }
+  updateGlow();
+}
+function updateGlow(){
+  if(pathPts.length<2){pathGlow.style.strokeDasharray="0 99999";return;}
+  let len=0;
+  for(let i=1;i<pathPts.length;i++){
+    if(state.cursor>=pathPts[i].year){len=pathCum[i];continue;}
+    const a=pathPts[i-1],b=pathPts[i];
+    const f=b.year>a.year?clamp((state.cursor-a.year)/(b.year-a.year),0,1):0;
+    len=pathCum[i-1]+f*(pathCum[i]-pathCum[i-1]); break;
+  }
+  if(state.cursor>=pathPts[pathPts.length-1].year)len=pathTotal;
+  pathGlow.style.strokeDasharray=len.toFixed(1)+" "+Math.max(pathTotal-len,0).toFixed(1);
+}
+
+/* ---- 屏幕空间标签：深度线与年份刻度 ---- */
+const depthLabels=document.getElementById("depthLabels"), yearTicks=document.getElementById("yearTicks");
+const depthLabelEls=DEPTH_LINES.map(d=>{
+  const s=document.createElement("span"); s.className="depth-label";
+  s.textContent=d===0?"海面 0m":d+"m"; depthLabels.appendChild(s); return {d,s};
+});
+const tickEls=[];
+for(let y=Y0;y<=Y1;y+=25){
+  const s=document.createElement("span"); s.className="year-tick"; s.textContent=y;
+  yearTicks.appendChild(s); tickEls.push({y,s});
+}
+
+function render(){
+  const {zoom:z,tx,ty}=state;
+  world.setAttribute("transform",`translate(${tx} ${ty}) scale(${z})`);
+  scene.style.setProperty("--z",z);
+  scene.classList.toggle("zoom-low",z<1.05);
+  scene.classList.toggle("zoom-fit",z<0.8);
+  scene.classList.toggle("zoom-mid",z>=1.05&&z<1.9);
+  scene.classList.toggle("zoom-high",z>=1.9);
+  document.getElementById("zoomVal").textContent=z.toFixed(2)+"×";
+  const W=stage.clientWidth,H=stage.clientHeight;
+  depthLabelEls.forEach(({d,s})=>{
+    const sy=yOf(d)*z+ty;
+    s.style.top=sy+"px"; s.style.display=(sy>6&&sy<H-8)?"block":"none";
+  });
+  tickEls.forEach(({y,s})=>{
+    const sx=xOf(y)*z+tx;
+    s.style.left=sx+"px"; s.style.display=(sx>14&&sx<W-14)?"block":"none";
+  });
+  const cx=xOf(state.cursor)*z+tx;
+  cursorLine.setAttribute("x1",xOf(state.cursor)); cursorLine.setAttribute("x2",xOf(state.cursor));
+  cursorLine.setAttribute("y1",SURFACE_Y-26); cursorLine.setAttribute("y2",WORLD_H-16);
+  badge.style.left=clamp(cx,44,W-44)+"px";
+  badge.textContent=Math.round(state.cursor);
+  drawMinimap();
+}
+function applyVisibility(){
+  const vis=new Set(visibleItems().map(d=>d.id));
+  items.forEach(d=>{
+    const g=nodeEls.get(d.id);
+    g.classList.toggle("hidden",!vis.has(d.id));
+    g.classList.toggle("lit",d.year<=state.cursor);
+    g.classList.toggle("dim",d.year>state.cursor);
+    g.classList.toggle("selected",d.id===state.selected);
+  });
+  rebuildPath(); updateStats();
+}
+function updateStats(){
+  const vis=visibleItems();
+  document.getElementById("stCount").textContent=items.length;
+  document.getElementById("stVisible").textContent=vis.length;
+  document.getElementById("stDepth").textContent=vis.length?Math.max(...vis.map(d=>d.depth_m))+"m":"—";
+  document.getElementById("stYear").textContent=Math.round(state.cursor);
+}
+function refresh(){applyVisibility();render();}
+
+/* ---- 详情面板 ---- */
+function select(id,panIfNeeded){
+  const d=items.find(v=>v.id===id); if(!d)return;
+  state.selected=id;
+  document.getElementById("dYear").textContent=d.year;
+  document.getElementById("dTitle").textContent=d.title;
+  const cat=document.getElementById("dCat");
+  cat.textContent=d.category; cat.style.color=CATS[d.category]; cat.style.borderColor=CATS[d.category];
+  document.getElementById("dDepth").textContent=d.depth_m+" 米";
+  document.getElementById("dVessel").textContent=d.vessel;
+  document.getElementById("dImp").textContent="★".repeat(d.importance)+"☆".repeat(5-d.importance);
+  document.getElementById("dSummary").textContent=d.summary;
+  document.getElementById("dDepthMark").style.left=
+    (Math.pow(d.depth_m/DMAX,0.55)*100).toFixed(1)+"%";
+  applyVisibility();
+  if(panIfNeeded){
+    const sx=d.x*state.zoom+state.tx, sy=d.y*state.zoom+state.ty;
+    if(sx<60||sx>stage.clientWidth-60||sy<50||sy>stage.clientHeight-60){
+      state.tx=stage.clientWidth/2-d.x*state.zoom;
+      state.ty=stage.clientHeight/2-d.y*state.zoom; render();
+    }
+  }
+}
+function stepSelection(dir){
+  const vis=visibleItems(); if(!vis.length)return;
+  let i=vis.findIndex(d=>d.id===state.selected);
+  i=i<0?(dir>0?0:vis.length-1):clamp(i+dir,0,vis.length-1);
+  select(vis[i].id,true);
+}
+document.getElementById("prevBtn").addEventListener("click",()=>stepSelection(-1));
+document.getElementById("nextBtn").addEventListener("click",()=>stepSelection(1));
+
+/* ---- 类别筛选 chips ---- */
+const chipsBox=document.getElementById("chips");
+Object.keys(CATS).forEach(c=>{
+  const n=items.filter(d=>d.category===c).length;
+  const b=document.createElement("button");
+  b.className="chip on"; b.setAttribute("aria-pressed","true");
+  b.innerHTML=`<span class="dot" style="background:${CATS[c]}"></span>${c}<span class="n">${n}</span>`;
+  b.addEventListener("click",()=>{
+    if(state.cats.has(c)){state.cats.delete(c);b.classList.remove("on");b.setAttribute("aria-pressed","false");}
+    else{state.cats.add(c);b.classList.add("on");b.setAttribute("aria-pressed","true");}
+    refresh();
+  });
+  chipsBox.appendChild(b);
+});
+document.getElementById("searchBox").addEventListener("input",e=>{
+  state.query=e.target.value.trim().toLowerCase(); refresh();
+});
+document.getElementById("searchBox").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){const v=visibleItems(); if(v.length)select(v[0].id,true);}
+});
+
+/* ---- 缩放 / 平移 ---- */
+function setZoom(z,cx,cy){
+  const nz=clamp(z,ZMIN,ZMAX);
+  if(cx===undefined){cx=stage.clientWidth/2;cy=stage.clientHeight/2;}
+  const k=nz/state.zoom;
+  state.tx=cx-(cx-state.tx)*k; state.ty=cy-(cy-state.ty)*k; state.zoom=nz;
+  render(); return state.zoom;
+}
+function fitView(){
+  const z=clamp(Math.min((stage.clientWidth-110)/WORLD_W,(stage.clientHeight-70)/WORLD_H),ZMIN,ZMAX);
+  state.zoom=z;
+  state.tx=(stage.clientWidth-WORLD_W*z)/2+28;
+  state.ty=(stage.clientHeight-WORLD_H*z)/2+8;
+  render();
+}
+document.getElementById("zoomIn").addEventListener("click",()=>setZoom(state.zoom*1.35));
+document.getElementById("zoomOut").addEventListener("click",()=>setZoom(state.zoom/1.35));
+document.getElementById("zoomReset").addEventListener("click",fitView);
+stage.addEventListener("wheel",e=>{
+  e.preventDefault();
+  const r=stage.getBoundingClientRect();
+  setZoom(state.zoom*(e.deltaY<0?1.14:1/1.14),e.clientX-r.left,e.clientY-r.top);
+},{passive:false});
+let drag=null;
+stage.addEventListener("pointerdown",e=>{
+  if(e.target.closest("#minimapWrap,#zoomCtl"))return;
+  drag={x:e.clientX,y:e.clientY,tx:state.tx,ty:state.ty,moved:false};
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(Math.abs(dx)+Math.abs(dy)>3){drag.moved=true;stage.classList.add("dragging");}
+  state.tx=drag.tx+dx; state.ty=drag.ty+dy; render();
+});
+stage.addEventListener("pointerup",()=>{drag=null;stage.classList.remove("dragging");});
+stage.addEventListener("pointercancel",()=>{drag=null;stage.classList.remove("dragging");});
+
+/* ---- 小地图 ---- */
+const minimap=document.getElementById("minimap");
+const MM_W=228,MM_H=88;
+el("rect",{x:0,y:0,width:MM_W,height:MM_H,fill:"rgba(10,52,96,.55)",rx:6},minimap);
+DEPTH_LINES.slice(1).forEach(d=>{
+  const yy=yOf(d)/WORLD_H*MM_H;
+  el("line",{x1:0,x2:MM_W,y1:yy,y2:yy,stroke:"rgba(190,230,255,.25)","stroke-dasharray":"3 3"},minimap);
+});
+const mmDots=items.map(d=>el("circle",{cx:(d.x/WORLD_W*MM_W).toFixed(1),
+  cy:(d.y/WORLD_H*MM_H).toFixed(1),r:2.1,fill:CATS[d.category]},minimap));
+const mmView=el("rect",{fill:"rgba(255,255,255,.10)",stroke:"#fff","stroke-width":1.2,rx:3},minimap);
+const mmCursor=el("line",{y1:0,y2:MM_H,stroke:"rgba(255,255,255,.7)","stroke-dasharray":"2 3"},minimap);
+function drawMinimap(){
+  const vis=new Set(visibleItems().map(d=>d.id));
+  items.forEach((d,i)=>mmDots[i].setAttribute("opacity",vis.has(d.id)?(d.year<=state.cursor?1:.3):0.06));
+  const vx=(-state.tx/state.zoom)/WORLD_W*MM_W, vy=(-state.ty/state.zoom)/WORLD_H*MM_H;
+  const vw=stage.clientWidth/state.zoom/WORLD_W*MM_W, vh=stage.clientHeight/state.zoom/WORLD_H*MM_H;
+  mmView.setAttribute("x",clamp(vx,-MM_W,MM_W)); mmView.setAttribute("y",clamp(vy,-MM_H,MM_H));
+  mmView.setAttribute("width",Math.min(vw,MM_W*2)); mmView.setAttribute("height",Math.min(vh,MM_H*2));
+  const cx=xOf(state.cursor)/WORLD_W*MM_W;
+  mmCursor.setAttribute("x1",cx); mmCursor.setAttribute("x2",cx);
+}
+function minimapJump(e){
+  const r=minimap.getBoundingClientRect();
+  const wx=(e.clientX-r.left)/MM_W*WORLD_W, wy=(e.clientY-r.top)/MM_H*WORLD_H;
+  state.tx=stage.clientWidth/2-wx*state.zoom;
+  state.ty=stage.clientHeight/2-wy*state.zoom; render();
+}
+minimap.addEventListener("pointerdown",e=>{e.stopPropagation();minimapJump(e);
+  const mv=ev=>minimapJump(ev);
+  const up=()=>{window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);};
+  window.addEventListener("pointermove",mv); window.addEventListener("pointerup",up);
+});
+
+/* ---- 播放 ---- */
+const playBtn=document.getElementById("playBtn");
+const YEARS_PER_SEC=(Y1-Y0)/36; /* 1× 时 36 秒走完 150 年 */
+function setPlayingUI(){playBtn.textContent=state.playing?"⏸ 暂停":"▶ 播放";}
+function tick(ts){
+  if(!state.playing)return;
+  if(!state.lastTs)state.lastTs=ts;
+  const dt=(ts-state.lastTs)/1000; state.lastTs=ts;
+  state.cursor+=YEARS_PER_SEC*state.speed*dt;
+  if(state.cursor>=Y1){state.cursor=Y1;pause();}
+  /* 播放中自动选中最近已点亮的里程碑 */
+  const vis=visibleItems().filter(d=>d.year<=state.cursor);
+  if(vis.length&&vis[vis.length-1].id!==state.selected)select(vis[vis.length-1].id,false);
+  applyVisibility(); render();
+  if(state.playing)state.raf=requestAnimationFrame(tick);
+}
+function play(){
+  if(state.cursor>=Y1)state.cursor=Y0;
+  state.playing=true; state.lastTs=0; setPlayingUI();
+  cancelAnimationFrame(state.raf); state.raf=requestAnimationFrame(tick);
+}
+function pause(){state.playing=false;cancelAnimationFrame(state.raf);setPlayingUI();}
+playBtn.addEventListener("click",()=>state.playing?pause():play());
+document.getElementById("speedSel").addEventListener("change",e=>{state.speed=parseFloat(e.target.value);});
+function seek(year){
+  state.cursor=clamp(year,Y0,Y1);
+  const vis=visibleItems().filter(d=>d.year<=state.cursor);
+  if(vis.length)select(vis[vis.length-1].id,false);
+  applyVisibility(); render();
+  return state.cursor;
+}
+
+/* ---- 键盘 ---- */
+window.addEventListener("keydown",e=>{
+  if(e.target.matches("input,select,textarea"))return;
+  if(e.key==="ArrowRight"){e.preventDefault();stepSelection(1);}
+  else if(e.key==="ArrowLeft"){e.preventDefault();stepSelection(-1);}
+  else if(e.key===" "){e.preventDefault();state.playing?pause():play();}
+});
+window.addEventListener("resize",render);
+
+/* ---- 初始化 ---- */
+fitView();
+select(items[items.length-1].id,false);
+refresh();
+
+/* ---- 测试 / 外部驱动 API ---- */
+window.__timeline={
+  version:"1.0.0",
+  count:()=>items.length,
+  visible:()=>visibleItems().length,
+  seek, play, pause, setZoom,
+  getZoom:()=>state.zoom,
+  currentYear:()=>state.cursor,
+  isPlaying:()=>state.playing,
+  select:id=>select(id,true),
+  selectedId:()=>state.selected,
+  categories:()=>Object.keys(CATS),
+  data:()=>items.map(d=>({id:d.id,year:d.year,title:d.title,category:d.category,depth_m:d.depth_m}))
+};
+</script>
+</body>
+</html>

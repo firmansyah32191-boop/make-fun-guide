@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>岚山弹道风洞实验室 · 弹道与风阻仿真（虚构演示）</title>
+<style>
+:root{--bg:#0b1220;--panel:#121c2e;--panel2:#0f1728;--ink:#e8eef7;--muted:#93a5bd;--line:#24344d;
+--cyan:#22d3ee;--amber:#fbbf24;--magenta:#f472b6;--ok:#34d399;--bad:#f87171;--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:radial-gradient(1200px 600px at 70% -10%,#16263f,var(--bg));color:var(--ink);line-height:1.55}
+header{padding:22px 20px 14px;border-bottom:1px solid var(--line)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{width:56px;height:56px;border-radius:50%;border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--cyan);flex:none;background:rgba(34,211,238,.08)}
+h1{font-size:26px;letter-spacing:1px}
+.sub{color:var(--muted);font-size:14px}
+.badge{margin-left:auto;border:1px dashed var(--amber);color:var(--amber);border-radius:999px;padding:5px 14px;font-size:13px}
+main{padding:18px 0 50px}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.panel h2{font-size:16px;margin-bottom:10px;color:var(--cyan)}
+.panel h3{font-size:14px;margin:14px 0 8px;color:var(--muted)}
+.preset{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;font:inherit;font-size:13px}
+.preset:hover{border-color:var(--cyan)}
+.preset[aria-pressed="true"]{border-color:var(--cyan);background:rgba(34,211,238,.12)}
+.preset small{display:block;color:var(--muted)}
+.ctl{margin-bottom:10px}
+.ctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:2px}
+.ctl label output{color:var(--ink);font-variant-numeric:tabular-nums}
+.ctl .row{display:flex;gap:8px;align-items:center}
+.ctl input[type=range]{flex:1;accent-color:var(--cyan)}
+.ctl input[type=number]{width:82px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 6px;font:inherit;font-size:13px}
+select{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px;font:inherit;width:100%}
+.checks{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+.checks label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.btn{background:var(--cyan);color:#06202a;border:0;border-radius:10px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--cyan);border:1px solid var(--cyan)}
+.btn:hover{filter:brightness(1.1)}
+canvas.stage{width:100%;height:auto;display:block;background:linear-gradient(#0d1830,#0a1322 70%,#0c1a14);border:1px solid var(--line);border-radius:var(--radius)}
+canvas.chart{width:100%;height:auto;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.playbar{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.playbar input[type=range]{flex:1;min-width:160px;accent-color:var(--amber)}
+.clock{font-variant-numeric:tabular-nums;color:var(--amber);min-width:130px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+.verdict{border-radius:10px;padding:10px 14px;font-weight:700;margin:12px 0;border:1px solid var(--line)}
+.verdict.hit{background:rgba(52,211,153,.14);color:var(--ok);border-color:var(--ok)}
+.verdict.miss{background:rgba(248,113,113,.12);color:var(--bad);border-color:var(--bad)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.formula{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--muted);margin-top:12px}
+.formula b{color:var(--ink)}
+.kbd{background:#1c2a42;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12px}
+footer{color:var(--muted);font-size:13px;padding:18px 0 34px;border-top:1px solid var(--line)}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.badge{margin-left:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="logo">岚</div>
+<div><h1>岚山弹道风洞实验室</h1><div class="sub">弹道与风阻仿真 · 真空 / 空气阻力 / 风场三曲线对比 · RK4 数值积分</div></div>
+<div class="badge">虚构演示 · 全部试验体与数据均为原创虚构</div>
+</div></header>
+<main><div class="wrap">
+<div class="grid">
+<aside class="panel" aria-label="参数控制">
+<h2>试验体预设</h2>
+<div id="presets"></div>
+<h3>风场情景</h3>
+<select id="windScenario" aria-label="风场情景"></select>
+<h3>重力预设</h3>
+<select id="gravityPreset" aria-label="重力预设"></select>
+<h3>发射与环境参数</h3>
+<div id="controls"></div>
+<h3>显示曲线</h3>
+<div class="checks">
+<label><input type="checkbox" id="showVacuum" checked><span class="dot" style="background:var(--cyan)"></span>真空</label>
+<label><input type="checkbox" id="showDrag" checked><span class="dot" style="background:var(--amber)"></span>风阻</label>
+<label><input type="checkbox" id="showWind" checked><span class="dot" style="background:var(--magenta)"></span>风阻+风</label>
+</div>
+<div class="formula"><b>物理模型</b><br>
+阻力 F = −½·ρ·Cd·A·|v−w|·(v−w)，A = πd²/4；w 为风速矢量。
+状态 [x, y, vx, vy] 以四阶 Runge–Kutta（dt = 0.005 s）积分，
+落地时刻线性插值。真空曲线同时可用解析式 R = v²·sin2θ/g 校验。</div>
+</aside>
+<section>
+<canvas id="stage" class="stage" width="1080" height="560" aria-label="弹道轨迹图"></canvas>
+<div class="playbar">
+<button class="btn" id="playBtn">▶ 发射 / 播放</button>
+<button class="btn ghost" id="pauseBtn">⏸ 暂停</button>
+<button class="btn ghost" id="resetBtn">↺ 复位</button>
+<input type="range" id="scrub" min="0" max="1000" value="0" aria-label="时间 scrub">
+<span class="clock" id="clock">t = 0.00 s</span>
+<label style="font-size:13px;color:var(--muted)">速度
+<select id="speedSel" style="width:auto"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+<button class="btn ghost" id="csvBtn">⬇ 导出 CSV</button>
+</div>
+<div class="verdict" id="verdict">—</div>
+<div class="panel"><h2>定量读数（三曲线对比）</h2>
+<table id="readout"><thead><tr><th>指标</th><th style="color:var(--cyan)">真空</th><th style="color:var(--amber)">风阻（无风）</th><th style="color:var(--magenta)">风阻 + 风</th></tr></thead><tbody></tbody></table>
+</div>
+<div class="cols">
+<div class="panel"><h2>速度 / 动能 — 时间</h2>
+<canvas id="chart" class="chart" width="640" height="300" aria-label="速度与动能随时间变化图"></canvas>
+<div class="sub" id="chartLegend" style="margin-top:6px"></div></div>
+<div class="panel"><h2>轨迹采样点（风阻 + 风）</h2>
+<table id="samples"><thead><tr><th>t (s)</th><th>x (m)</th><th>y (m)</th><th>vx</th><th>vy</th><th>|v| (m/s)</th><th>动能 (J)</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+<p class="sub" style="margin-top:14px">键盘：<span class="kbd">Space</span> 播放/暂停 · <span class="kbd">←</span><span class="kbd">→</span> 时间步进 · <span class="kbd">R</span> 复位 · <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> 开关三条曲线 · <span class="kbd">↑</span><span class="kbd">↓</span> 发射角 ±1°</p>
+</section>
+</div>
+</div></main>
+<footer><div class="wrap">岚山弹道风洞实验室为虚构机构；试验体、参数与场景均为原创虚构，仅用于物理教学与仿真演示，不对应任何真实武器、产品或机构。本包以 CC0 1.0 授权，覆盖 AI 训练与改写。</div></footer>
+<script>
+"use strict";
+const PRESETS = {"defaults":{"angle_deg":45,"cd":0.3,"diameter_m":0.08,"gravity_ms2":9.81,"launch_height_m":0,"mass_kg":1.2,"rho_kgm3":1.225,"target_distance_m":850,"target_radius_m":25,"v0_ms":120,"wind_dir_deg":0,"wind_speed_ms":8},"gravity_presets":[{"g":9.81,"id":"earth","name":"地球"},{"g":1.62,"id":"moon","name":"月球"},{"g":3.71,"id":"mars","name":"火星"},{"g":9.81,"id":"custom","name":"自定义"}],"lab":"岚山弹道风洞实验室（虚构）","note":"全部试验体、参数与场景均为原创虚构，仅用于物理教学仿真，不对应任何真实武器或产品型号。","projectiles":[{"angle_deg":42,"cd":0.55,"desc":"轻质大迎风面，风阻效应最显著，适合课堂演示。","diameter_m":0.09,"id":"P01","mass_kg":0.05,"name":"泡沫训练球 F-1","v0_ms":35},{"angle_deg":45,"cd":0.3,"desc":"实验室基准试验体，三曲线对比的默认对象。","diameter_m":0.08,"id":"P02","mass_kg":1.2,"name":"标准试验弹 S-2","v0_ms":120},{"angle_deg":38,"cd":0.22,"desc":"大质量低阻，轨迹接近真空抛物线。","diameter_m":0.12,"id":"P03","mass_kg":8.0,"name":"重型校准弹 H-3","v0_ms":180},{"angle_deg":30,"cd":0.85,"desc":"高阻力系数，顺风/逆风差异被放大。","diameter_m":0.16,"id":"P04","mass_kg":0.25,"name":"羽翼滑翔体 G-4","v0_ms":28},{"angle_deg":50,"cd":0.18,"desc":"高速小截面，检验数值积分在大速度下的稳定性。","diameter_m":0.045,"id":"P05","mass_kg":0.6,"name":"高速探针 V-5","v0_ms":280},{"angle_deg":45,"cd":0.35,"desc":"配合月球重力预设，观察低重力长飞行。","diameter_m":0.1,"id":"P06","mass_kg":2.5,"name":"月面试验体 M-6","v0_ms":90}],"wind_scenarios":[{"id":"calm","name":"无风","wind_dir_deg":0,"wind_speed_ms":0},{"id":"tail","name":"顺风 8 m/s","wind_dir_deg":0,"wind_speed_ms":8},{"id":"head","name":"逆风 8 m/s","wind_dir_deg":180,"wind_speed_ms":8},{"id":"cross-up","name":"斜升气流 6 m/s · 35°","wind_dir_deg":35,"wind_speed_ms":6},{"id":"gale","name":"强顺风 18 m/s","wind_dir_deg":0,"wind_speed_ms":18}]};
+const PARAMS = [
+ {key:"angle_deg", label:"发射角 θ", unit:"°", min:5, max:85, step:0.5},
+ {key:"v0_ms", label:"初速度 v₀", unit:"m/s", min:10, max:300, step:1},
+ {key:"mass_kg", label:"质量 m", unit:"kg", min:0.02, max:20, step:0.01},
+ {key:"diameter_m", label:"直径 d", unit:"m", min:0.02, max:0.4, step:0.005},
+ {key:"cd", label:"阻力系数 Cd", unit:"", min:0.05, max:1.2, step:0.01},
+ {key:"rho_kgm3", label:"空气密度 ρ", unit:"kg/m³", min:0, max:2, step:0.005},
+ {key:"wind_speed_ms", label:"风速 |w|", unit:"m/s", min:0, max:30, step:0.5},
+ {key:"wind_dir_deg", label:"风向（0°=顺风）", unit:"°", min:-180, max:180, step:5},
+ {key:"gravity_ms2", label:"重力 g", unit:"m/s²", min:0.5, max:25, step:0.01},
+ {key:"launch_height_m", label:"发射高度 h₀", unit:"m", min:0, max:100, step:1},
+ {key:"target_distance_m", label:"靶心距离", unit:"m", min:10, max:3000, step:5},
+ {key:"target_radius_m", label:"靶半径", unit:"m", min:1, max:200, step:1}
+];
+const state = { p: Object.assign({}, PRESETS.defaults), presetId: "P02",
+  show: {vacuum:true, drag:true, wind:true}, tAnim: 0, playing: false, speed: 1, results: null };
+const $ = id => document.getElementById(id);
+const fmt = (v, d=1) => Number(v).toLocaleString("zh-CN",{minimumFractionDigits:d, maximumFractionDigits:d});
+
+/* ---------- physics: RK4, quadratic drag ---------- */
+function simulate(p, mode){
+  const th = p.angle_deg*Math.PI/180;
+  const rho = mode==="vacuum" ? 0 : p.rho_kgm3;
+  const A = Math.PI*p.diameter_m*p.diameter_m/4;
+  const k = 0.5*rho*p.cd*A/p.mass_kg;               // a_drag = -k|vr|vr
+  const wd = p.wind_dir_deg*Math.PI/180;
+  const wx = mode==="wind" ? p.wind_speed_ms*Math.cos(wd) : 0;
+  const wy = mode==="wind" ? p.wind_speed_ms*Math.sin(wd) : 0;
+  const g = p.gravity_ms2, dt = 0.005;
+  const deriv = s => { const rx=s[2]-wx, ry=s[3]-wy, sp=Math.hypot(rx,ry);
+    return [s[2], s[3], -k*sp*rx, -g - k*sp*ry]; };
+  let s = [0, p.launch_height_m, p.v0_ms*Math.cos(th), p.v0_ms*Math.sin(th)];
+  let t = 0, apex = s[1], apexX = 0;
+  const pts = [];
+  const push = (tt, ss) => { const sp=Math.hypot(ss[2],ss[3]);
+    pts.push({t:tt,x:ss[0],y:ss[1],vx:ss[2],vy:ss[3],speed:sp,ke:0.5*p.mass_kg*sp*sp}); };
+  push(0, s);
+  let guard = 0;
+  while (guard++ < 400000){
+    const k1=deriv(s), s2=s.map((v,i)=>v+dt/2*k1[i]), k2=deriv(s2),
+          s3=s.map((v,i)=>v+dt/2*k2[i]), k3=deriv(s3),
+          s4=s.map((v,i)=>v+dt*k3[i]),   k4=deriv(s4);
+    const ns = s.map((v,i)=>v+dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]));
+    if (ns[1] < 0 && ns[3] < 0){                    // landing: linear interpolation
+      const f = s[1]/(s[1]-ns[1]);
+      const land = s.map((v,i)=>v+f*(ns[i]-v)); land[1]=0;
+      t += f*dt; push(t, land); s = land; break;
+    }
+    s = ns; t += dt; push(t, s);
+    if (s[1] > apex){ apex = s[1]; apexX = s[0]; }
+  }
+  const last = pts[pts.length-1];
+  return { mode, points: pts, range: last.x, apex, apexX, flightTime: last.t,
+    impactSpeed: last.speed, impactAngle: Math.atan2(-last.vy, last.vx)*180/Math.PI,
+    impactKE: last.ke, initialKE: 0.5*p.mass_kg*p.v0_ms*p.v0_ms };
+}
+function analyticVacuum(p){
+  const th=p.angle_deg*Math.PI/180, vx=p.v0_ms*Math.cos(th), vy=p.v0_ms*Math.sin(th), g=p.gravity_ms2;
+  const T=(vy+Math.sqrt(vy*vy+2*g*p.launch_height_m))/g;
+  return { range: vx*T, apex: p.launch_height_m+vy*vy/(2*g), flightTime: T,
+           impactSpeed: Math.sqrt(vx*vx+(vy-g*T)*(vy-g*T)) };
+}
+function computeAll(){ state.results = { vacuum: simulate(state.p,"vacuum"),
+  drag: simulate(state.p,"drag"), wind: simulate(state.p,"wind") }; return state.results; }
+function verdict(){
+  const r = state.results.wind, d = r.range - state.p.target_distance_m;
+  return { hit: Math.abs(d) <= state.p.target_radius_m, offset: d, range: r.range };
+}
+function csvText(){
+  const rows = ["t_s,x_m,y_m,vx_ms,vy_ms,speed_ms,ke_J"];
+  state.results.wind.points.forEach((q,i)=>{ if(i%10===0||i===state.results.wind.points.length-1)
+    rows.push([q.t,q.x,q.y,q.vx,q.vy,q.speed,q.ke].map(v=>v.toFixed(4)).join(",")); });
+  return rows.join("\n")+"\n";
+}
+function pointAt(res, t){
+  const pts=res.points; if(t<=0) return pts[0]; if(t>=res.flightTime) return pts[pts.length-1];
+  let lo=0, hi=pts.length-1;
+  while(hi-lo>1){ const mid=(lo+hi)>>1; (pts[mid].t<=t)?lo=mid:hi=mid; }
+  const a=pts[lo], b=pts[hi], f=(t-a.t)/((b.t-a.t)||1);
+  return {t, x:a.x+f*(b.x-a.x), y:a.y+f*(b.y-a.y), vx:a.vx+f*(b.vx-a.vx), vy:a.vy+f*(b.vy-a.vy)};
+}
+
+/* ---------- rendering ---------- */
+const COLORS = {vacuum:"#22d3ee", drag:"#fbbf24", wind:"#f472b6"};
+const LABELS = {vacuum:"真空", drag:"风阻（无风）", wind:"风阻 + 风"};
+function drawStage(){
+  const cv=$("stage"), ctx=cv.getContext("2d"), W=cv.width, H=cv.height;
+  const R=state.results, p=state.p;
+  const maxX=Math.max(R.vacuum.range,R.drag.range,R.wind.range,p.target_distance_m+p.target_radius_m)*1.06;
+  const maxY=Math.max(R.vacuum.apex,R.drag.apex,R.wind.apex)*1.18+1;
+  const padL=64,padR=24,padT=34,padB=44, iw=W-padL-padR, ih=H-padT-padB;
+  const X=x=>padL+iw*x/maxX, Y=y=>padT+ih*(1-y/maxY);
+  ctx.clearRect(0,0,W,H);
+  // grid + axes
+  ctx.font="12px sans-serif"; ctx.lineWidth=1;
+  const stepX=Math.pow(10,Math.floor(Math.log10(maxX/6)));
+  const sx=[1,2,5,10].map(m=>m*stepX).find(v=>maxX/v<=8)||stepX*10;
+  const stepY=Math.pow(10,Math.floor(Math.log10(maxY/5)));
+  const sy=[1,2,5,10].map(m=>m*stepY).find(v=>maxY/v<=6)||stepY*10;
+  ctx.strokeStyle="rgba(147,165,189,.16)"; ctx.fillStyle="#93a5bd"; ctx.textAlign="center";
+  for(let x=0;x<=maxX;x+=sx){ ctx.beginPath();ctx.moveTo(X(x),padT);ctx.lineTo(X(x),padT+ih);ctx.stroke();
+    ctx.fillText(fmt(x,0),X(x),H-24); }
+  ctx.textAlign="right";
+  for(let y=0;y<=maxY;y+=sy){ ctx.beginPath();ctx.moveTo(padL,Y(y));ctx.lineTo(padL+iw,Y(y));ctx.stroke();
+    ctx.fillText(fmt(y,0),padL-8,Y(y)+4); }
+  ctx.textAlign="left"; ctx.fillText("高度 y (m)",padL,20);
+  ctx.textAlign="right"; ctx.fillText("水平距离 x (m)",W-padR,H-6);
+  // ground
+  ctx.strokeStyle="#34d399"; ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(padL,Y(0));ctx.lineTo(padL+iw,Y(0));ctx.stroke();
+  // target
+  const tx=X(p.target_distance_m), tr=Math.max(3,iw*p.target_radius_m/maxX);
+  ctx.fillStyle="rgba(52,211,153,.25)"; ctx.fillRect(tx-tr,Y(0)-8,2*tr,8);
+  ctx.strokeStyle="#34d399"; ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(tx,Y(0));ctx.lineTo(tx,Y(0)-34);ctx.stroke();
+  ctx.fillStyle="#34d399"; ctx.beginPath();
+  ctx.moveTo(tx,Y(0)-34);ctx.lineTo(tx+18,Y(0)-27);ctx.lineTo(tx,Y(0)-20);ctx.closePath();ctx.fill();
+  ctx.textAlign="center"; ctx.fillText("靶心 "+fmt(p.target_distance_m,0)+" m",tx,Y(0)-42);
+  // launch platform + angle guide
+  ctx.fillStyle="#e8eef7"; ctx.fillRect(X(0)-4,Y(p.launch_height_m)-4,8,8);
+  const th=p.angle_deg*Math.PI/180, gl=Math.min(iw,ih)*0.16;
+  ctx.strokeStyle="rgba(232,238,247,.55)"; ctx.setLineDash([5,5]); ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(X(0),Y(p.launch_height_m));
+  ctx.lineTo(X(0)+gl*Math.cos(th),Y(p.launch_height_m)-gl*Math.sin(th));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#e8eef7"; ctx.textAlign="left";
+  ctx.fillText("θ="+fmt(p.angle_deg,1)+"°  v₀="+fmt(p.v0_ms,0)+" m/s",X(0)+10,Y(p.launch_height_m)-gl*Math.sin(th)-6);
+  // wind arrow
+  if(p.wind_speed_ms>0){ const wd=p.wind_dir_deg*Math.PI/180, ax=W-150, ay=44, al=26+p.wind_speed_ms*2.2;
+    ctx.strokeStyle="#f472b6"; ctx.fillStyle="#f472b6"; ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+al*Math.cos(wd),ay-al*Math.sin(wd));ctx.stroke();
+    const hx=ax+al*Math.cos(wd), hy=ay-al*Math.sin(wd);
+    ctx.beginPath();ctx.moveTo(hx,hy);
+    ctx.lineTo(hx-10*Math.cos(wd-0.45),hy+10*Math.sin(wd-0.45));
+    ctx.lineTo(hx-10*Math.cos(wd+0.45),hy+10*Math.sin(wd+0.45));ctx.closePath();ctx.fill();
+    ctx.textAlign="center"; ctx.fillText("风 "+fmt(p.wind_speed_ms,1)+" m/s · "+fmt(p.wind_dir_deg,0)+"°",ax+al/2,ay+24); }
+  // curves + moving dots
+  for(const mode of ["vacuum","drag","wind"]){
+    if(!state.show[mode]) continue;
+    const res=R[mode], pts=res.points, stride=Math.max(1,Math.floor(pts.length/900));
+    ctx.strokeStyle=COLORS[mode]; ctx.lineWidth=2.4; ctx.beginPath();
+    for(let i=0;i<pts.length;i+=stride){ const q=pts[i];
+      i===0?ctx.moveTo(X(q.x),Y(q.y)):ctx.lineTo(X(q.x),Y(q.y)); }
+    ctx.lineTo(X(res.range),Y(0)); ctx.stroke();
+    // apex + landing markers
+    ctx.fillStyle=COLORS[mode];
+    ctx.beginPath();ctx.arc(X(res.apexX),Y(res.apex),3.5,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(X(res.range),Y(0),4.5,0,7);ctx.fill();
+    ctx.textAlign="center";
+    ctx.fillText(LABELS[mode]+" "+fmt(res.range,0)+" m",X(res.range),Y(0)+18);
+    const q=pointAt(res,state.tAnim);
+    ctx.beginPath();ctx.arc(X(q.x),Y(q.y),6,0,7);ctx.fill();
+    ctx.strokeStyle="#0b1220";ctx.lineWidth=2;ctx.stroke();
+  }
+  // legend
+  let lx=padL+6; ctx.textAlign="left"; ctx.font="13px sans-serif";
+  for(const mode of ["vacuum","drag","wind"]){ if(!state.show[mode]) continue;
+    ctx.fillStyle=COLORS[mode]; ctx.fillRect(lx,padT+2,18,4);
+    ctx.fillStyle="#e8eef7"; ctx.fillText(LABELS[mode],lx+24,padT+8);
+    lx+=24+ctx.measureText(LABELS[mode]).width+22; }
+}
+function drawChart(){
+  const cv=$("chart"), ctx=cv.getContext("2d"), W=cv.width, H=cv.height;
+  const res=state.results.wind, pts=res.points;
+  const padL=52,padR=52,padT=26,padB=36, iw=W-padL-padR, ih=H-padT-padB;
+  const maxT=res.flightTime||1, maxV=Math.max(...pts.filter((_,i)=>i%20===0).map(q=>q.speed),res.impactSpeed);
+  const maxKE=res.initialKE||1;
+  ctx.clearRect(0,0,W,H); ctx.font="12px sans-serif";
+  ctx.strokeStyle="rgba(147,165,189,.2)"; ctx.fillStyle="#93a5bd"; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){ const y=padT+ih*i/4;
+    ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+iw,y);ctx.stroke(); }
+  ctx.textAlign="center";
+  for(let i=0;i<=4;i++){ const t=maxT*i/4;
+    ctx.fillText(fmt(t,1),padL+iw*i/4,H-16); }
+  ctx.fillText("时间 t (s)",padL+iw/2,H-2);
+  const line=(get,max,color)=>{ ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.beginPath();
+    const stride=Math.max(1,Math.floor(pts.length/700));
+    for(let i=0;i<pts.length;i+=stride){ const q=pts[i];
+      const x=padL+iw*q.t/maxT, y=padT+ih*(1-get(q)/max);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
+    ctx.stroke(); };
+  line(q=>q.speed,maxV,"#22d3ee"); line(q=>q.ke,maxKE,"#fbbf24");
+  // playhead
+  const px=padL+iw*Math.min(state.tAnim,maxT)/maxT;
+  ctx.strokeStyle="rgba(232,238,247,.6)";ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(px,padT);ctx.lineTo(px,padT+ih);ctx.stroke();ctx.setLineDash([]);
+  ctx.textAlign="left"; ctx.fillStyle="#22d3ee";
+  ctx.fillText("速度 |v| 峰值 "+fmt(maxV,1)+" m/s",padL,16);
+  ctx.textAlign="right"; ctx.fillStyle="#fbbf24";
+  ctx.fillText("动能峰值 "+fmt(maxKE,0)+" J",W-padR,16);
+  $("chartLegend").textContent="青线 = 速度 |v|(t)（左轴归一化），黄线 = 动能 ½mv²(t)（右轴归一化），虚线为当前播放时刻。";
+}
+function renderReadout(){
+  const R=state.results;
+  const rows=[
+    ["射程 range (m)",r=>fmt(r.range,1)],
+    ["最高点 apex (m)",r=>fmt(r.apex,1)],
+    ["最高点水平位置 (m)",r=>fmt(r.apexX,1)],
+    ["飞行时间 (s)",r=>fmt(r.flightTime,2)],
+    ["落地速度 (m/s)",r=>fmt(r.impactSpeed,1)],
+    ["落地角 (°)",r=>fmt(r.impactAngle,1)],
+    ["落地动能 (J)",r=>fmt(r.impactKE,0)],
+    ["动能损失率",r=>fmt(100*(1-r.impactKE/r.initialKE),1)+" %"]
+  ];
+  $("readout").querySelector("tbody").innerHTML=rows.map(([name,f])=>
+    `<tr><td>${name}</td><td>${f(R.vacuum)}</td><td>${f(R.drag)}</td><td>${f(R.wind)}</td></tr>`).join("");
+  const v=verdict(), el=$("verdict");
+  el.className="verdict "+(v.hit?"hit":"miss");
+  el.textContent=(v.hit?"🎯 命中！":"✗ 未命中。")+
+    ` 风阻+风曲线落点 ${fmt(v.range,1)} m，靶心 ${fmt(state.p.target_distance_m,0)} m ± ${fmt(state.p.target_radius_m,0)} m，偏差 ${v.offset>=0?"+":""}${fmt(v.offset,1)} m。`;
+  const pts=R.wind.points, tb=$("samples").querySelector("tbody");
+  let html="";
+  for(let i=0;i<=10;i++){ const q=pts[Math.min(pts.length-1,Math.round(i*(pts.length-1)/10))];
+    html+=`<tr><td>${fmt(q.t,2)}</td><td>${fmt(q.x,1)}</td><td>${fmt(q.y,1)}</td><td>${fmt(q.vx,1)}</td><td>${fmt(q.vy,1)}</td><td>${fmt(q.speed,1)}</td><td>${fmt(q.ke,0)}</td></tr>`; }
+  tb.innerHTML=html;
+}
+function maxFlight(){ return Math.max(state.results.vacuum.flightTime,state.results.drag.flightTime,state.results.wind.flightTime); }
+function syncClock(){
+  $("clock").textContent="t = "+fmt(state.tAnim,2)+" s / "+fmt(maxFlight(),2)+" s";
+  $("scrub").value=String(Math.round(1000*state.tAnim/(maxFlight()||1)));
+}
+function refresh(){ computeAll(); if(state.tAnim>maxFlight()) state.tAnim=maxFlight();
+  drawStage(); drawChart(); renderReadout(); syncClock(); }
+
+/* ---------- controls ---------- */
+function buildControls(){
+  $("controls").innerHTML=PARAMS.map(c=>`
+   <div class="ctl"><label for="rng-${c.key}">${c.label}<output id="out-${c.key}"></output></label>
+   <div class="row"><input type="range" id="rng-${c.key}" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${c.label}">
+   <input type="number" id="num-${c.key}" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${c.label}数值"></div></div>`).join("");
+  for(const c of PARAMS){
+    const on=v=>{ setParam(c.key,parseFloat(v)); };
+    $("rng-"+c.key).addEventListener("input",e=>on(e.target.value));
+    $("num-"+c.key).addEventListener("change",e=>on(e.target.value));
+  }
+}
+function syncControls(){
+  for(const c of PARAMS){ const v=state.p[c.key];
+    $("rng-"+c.key).value=v; $("num-"+c.key).value=v;
+    $("out-"+c.key).textContent=fmt(v,c.step<0.01?3:c.step<1?2:0)+(c.unit?" "+c.unit:""); }
+  document.querySelectorAll(".preset").forEach(b=>
+    b.setAttribute("aria-pressed",String(b.dataset.id===state.presetId)));
+}
+function setParam(key,value){
+  const c=PARAMS.find(x=>x.key===key); if(!c||!isFinite(value)) return state.p[key];
+  state.p[key]=Math.min(c.max,Math.max(c.min,value));
+  if(["mass_kg","diameter_m","cd","v0_ms","angle_deg"].includes(key)) state.presetId=null;
+  syncControls(); refresh(); return state.p[key];
+}
+function applyPreset(id){
+  const pr=PRESETS.projectiles.find(x=>x.id===id); if(!pr) return null;
+  state.presetId=id;
+  Object.assign(state.p,{mass_kg:pr.mass_kg,diameter_m:pr.diameter_m,cd:pr.cd,v0_ms:pr.v0_ms,angle_deg:pr.angle_deg});
+  syncControls(); refresh(); return pr;
+}
+function buildPresets(){
+  $("presets").innerHTML=PRESETS.projectiles.map(pr=>
+   `<button class="preset" data-id="${pr.id}" aria-pressed="false"><b>${pr.name}</b> · m=${pr.mass_kg} kg · d=${pr.diameter_m} m · Cd=${pr.cd}<small>${pr.desc}</small></button>`).join("");
+  document.querySelectorAll(".preset").forEach(b=>b.addEventListener("click",()=>applyPreset(b.dataset.id)));
+  $("windScenario").innerHTML=PRESETS.wind_scenarios.map(w=>`<option value="${w.id}">${w.name}</option>`).join("");
+  $("windScenario").value="tail";
+  $("windScenario").addEventListener("change",e=>{ const w=PRESETS.wind_scenarios.find(x=>x.id===e.target.value);
+    state.p.wind_speed_ms=w.wind_speed_ms; state.p.wind_dir_deg=w.wind_dir_deg; syncControls(); refresh(); });
+  $("gravityPreset").innerHTML=PRESETS.gravity_presets.map(g=>`<option value="${g.id}">${g.name}（g=${g.g}）</option>`).join("");
+  $("gravityPreset").addEventListener("change",e=>{ const g=PRESETS.gravity_presets.find(x=>x.id===e.target.value);
+    if(g.id!=="custom"){ state.p.gravity_ms2=g.g; syncControls(); refresh(); } });
+}
+
+/* ---------- playback ---------- */
+let rafId=null,lastTs=null;
+function play(){ if(state.tAnim>=maxFlight()-1e-9) state.tAnim=0;
+  state.playing=true; lastTs=null;
+  const step=ts=>{ if(!state.playing) return;
+    if(lastTs!=null){ state.tAnim+=state.speed*(ts-lastTs)/1000; }
+    lastTs=ts;
+    if(state.tAnim>=maxFlight()){ state.tAnim=maxFlight(); state.playing=false; }
+    drawStage(); drawChart(); syncClock();
+    if(state.playing) rafId=requestAnimationFrame(step); };
+  cancelAnimationFrame(rafId); rafId=requestAnimationFrame(step); }
+function pause(){ state.playing=false; cancelAnimationFrame(rafId); }
+function seek(t){ pause(); state.tAnim=Math.min(maxFlight(),Math.max(0,t));
+  drawStage(); drawChart(); syncClock(); return state.tAnim; }
+$("playBtn").addEventListener("click",play);
+$("pauseBtn").addEventListener("click",pause);
+$("resetBtn").addEventListener("click",()=>seek(0));
+$("scrub").addEventListener("input",e=>seek(maxFlight()*parseFloat(e.target.value)/1000));
+$("speedSel").addEventListener("change",e=>{ state.speed=parseFloat(e.target.value); });
+for(const [id,mode] of [["showVacuum","vacuum"],["showDrag","drag"],["showWind","wind"]])
+  $(id).addEventListener("change",e=>{ state.show[mode]=e.target.checked; drawStage(); });
+$("csvBtn").addEventListener("click",()=>{
+  const blob=new Blob([csvText()],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="ballistics-trajectory.csv"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); });
+document.addEventListener("keydown",e=>{
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="select"||tag==="textarea") return;
+  if(e.code==="Space"){ e.preventDefault(); state.playing?pause():play(); }
+  else if(e.key==="ArrowRight") seek(state.tAnim+maxFlight()/50);
+  else if(e.key==="ArrowLeft") seek(state.tAnim-maxFlight()/50);
+  else if(e.key==="ArrowUp"){ e.preventDefault(); setParam("angle_deg",state.p.angle_deg+1); }
+  else if(e.key==="ArrowDown"){ e.preventDefault(); setParam("angle_deg",state.p.angle_deg-1); }
+  else if(e.key==="r"||e.key==="R") seek(0);
+  else if(["1","2","3"].includes(e.key)){ const mode=["vacuum","drag","wind"][+e.key-1];
+    state.show[mode]=!state.show[mode];
+    $({vacuum:"showVacuum",drag:"showDrag",wind:"showWind"}[mode]).checked=state.show[mode];
+    drawStage(); }
+});
+
+/* ---------- init + acceptance API ---------- */
+buildPresets(); buildControls(); syncControls(); refresh();
+window.__app = {
+  params: ()=>Object.assign({},state.p),
+  setParam, applyPreset,
+  presets: ()=>JSON.parse(JSON.stringify(PRESETS)),
+  simulate: (mode,overrides)=>simulate(Object.assign({},state.p,overrides||{}),mode),
+  analyticVacuum: overrides=>analyticVacuum(Object.assign({},state.p,overrides||{})),
+  results: ()=>{ const o={}; for(const m of ["vacuum","drag","wind"]){
+      const r=state.results[m]; o[m]={range:r.range,apex:r.apex,apexX:r.apexX,flightTime:r.flightTime,
+      impactSpeed:r.impactSpeed,impactAngle:r.impactAngle,impactKE:r.impactKE,initialKE:r.initialKE,
+      pointCount:r.points.length}; } return o; },
+  verdict, csvText, play, pause, seek,
+  time: ()=>state.tAnim, playing: ()=>state.playing, maxFlight
+};
+</script>
+</body>
+</html>

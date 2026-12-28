@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>临港市政务服务一网通办 · 虚构演示门户</title>
+<style>
+:root{
+  --bg:#eef2f7; --surface:#ffffff; --ink:#1a2733; --muted:#5b6b7a; --line:#d8e1ea;
+  --brand:#b02a21; --brand2:#8f1f17; --accent:#14559e; --ok:#1c7c4d; --warn:#b26a00;
+  --chip:#e8eef5; --radius:14px; --shadow:0 2px 10px rgba(20,40,60,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:linear-gradient(120deg,var(--brand2),var(--brand) 55%,#c8432f);color:#fff;padding:26px 20px 20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.emblem{width:58px;height:58px;border:2px solid rgba(255,255,255,.85);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;flex:none;background:rgba(255,255,255,.12)}
+header h1{font-size:28px;letter-spacing:2px}
+header .sub{opacity:.92;font-size:14px;margin-top:2px}
+.badge-fiction{margin-left:auto;background:rgba(255,255,255,.16);border:1px dashed rgba(255,255,255,.7);border-radius:999px;padding:5px 14px;font-size:13px}
+nav.tabs{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;box-shadow:var(--shadow)}
+nav.tabs .wrap{display:flex;gap:6px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.tab{border:0;background:transparent;font:inherit;font-size:15px;padding:8px 16px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--brand);color:#fff;font-weight:600}
+main{padding:20px 0 60px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr) 1.6fr;gap:14px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.stat .num{font-size:30px;font-weight:700;color:var(--accent)}
+.stat .lbl{color:var(--muted);font-size:13px;margin-top:2px}
+.chart-card h3{font-size:14px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.toolbar{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search-box{flex:1 1 320px;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:9px 16px;background:#fbfcfe}
+.search-box:focus-within{border-color:var(--accent)}
+.search-box input{border:0;outline:0;font:inherit;font-size:16px;flex:1;background:transparent}
+kbd{background:var(--chip);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12px;color:var(--muted)}
+select{font:inherit;padding:9px 12px;border:2px solid var(--line);border-radius:999px;background:#fbfcfe;cursor:pointer}
+.toggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:15px;user-select:none}
+.toggle input{width:18px;height:18px;accent-color:var(--brand);cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{border:1.5px solid var(--line);background:var(--chip);font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip .cnt{color:var(--muted);font-size:12px}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip[aria-pressed="true"] .cnt{color:#c8d4e0}
+.result-line{color:var(--muted);font-size:14px;margin:4px 2px 12px}
+.result-line b{color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);cursor:pointer;position:relative;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.card:focus-visible,.card.kb-focus{outline:3px solid var(--accent);outline-offset:2px}
+.card .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cat-tag{font-size:12px;color:#fff;border-radius:6px;padding:2px 9px;font-weight:600}
+.mode-tag{font-size:12px;border-radius:6px;padding:2px 9px;font-weight:600}
+.mode-online{background:#e2f3e9;color:var(--ok)}
+.mode-offline{background:#fdf0dc;color:var(--warn)}
+.fav-btn{margin-left:auto;border:0;background:transparent;font-size:20px;cursor:pointer;color:#c3cedb;line-height:1;padding:2px}
+.fav-btn.faved{color:#e8a100}
+.card h3{font-size:18px;margin-bottom:4px}
+.card .dept{color:var(--muted);font-size:13px;margin-bottom:10px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.meta b{color:var(--ink)}
+.stars{color:#e8a100;letter-spacing:1px}
+.empty{background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--radius);padding:48px 20px;text-align:center;color:var(--muted);grid-column:1/-1}
+.empty .big{font-size:40px;margin-bottom:8px}
+.overlay{position:fixed;inset:0;background:rgba(15,25,38,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:28px 14px;overflow-y:auto}
+.overlay.open{display:flex}
+.panel{background:var(--surface);border-radius:18px;max-width:720px;width:100%;padding:26px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.panel h2{font-size:24px;margin:6px 0 4px}
+.panel .dept{color:var(--muted);margin-bottom:12px}
+.panel .desc{background:#f4f7fb;border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.fact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.fact{background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.fact .v{font-weight:700;font-size:17px}
+.fact .k{color:var(--muted);font-size:12px}
+.panel h4{font-size:16px;margin:16px 0 8px}
+.progress-track{height:10px;background:var(--chip);border-radius:999px;overflow:hidden;margin-bottom:10px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--ok),#2fae6b);width:0;transition:width .25s}
+.doc-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.doc-item input{width:18px;height:18px;accent-color:var(--ok)}
+.doc-item.done span{text-decoration:line-through;color:var(--muted)}
+.book-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.slots{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.slot{border:1.5px solid var(--line);background:#fbfcfe;font:inherit;padding:7px 13px;border-radius:999px;cursor:pointer}
+.slot[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.slot:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.btn{border:0;font:inherit;font-weight:600;padding:11px 22px;border-radius:999px;cursor:pointer}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:disabled{background:#c9a9a5;cursor:not-allowed}
+.btn-ghost{background:var(--chip);color:var(--ink)}
+.ticket{display:none;margin-top:16px;border:2px dashed var(--accent);border-radius:14px;padding:16px;background:#f2f7fd;text-align:center}
+.ticket.show{display:block}
+.ticket .qnum{font-size:30px;font-weight:800;color:var(--accent);letter-spacing:1px}
+.panel-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 16px 40px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.chart-card{grid-column:1/-1}.fact-grid{grid-template-columns:repeat(2,1fr)}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="emblem" aria-hidden="true">临</div>
+    <div>
+      <h1>临港市政务服务</h1>
+      <div class="sub">一网通办 · 一窗受理 · 最多跑一次 —— 户籍 / 社保 / 医保 / 公积金 / 交通 / 企业</div>
+    </div>
+    <div class="badge-fiction">虚构演示 · 数据均为虚构</div>
+  </div>
+</header>
+<nav class="tabs" aria-label="主导航">
+  <div class="wrap">
+    <button class="tab" aria-selected="true" data-tab="services">办事服务</button>
+    <button class="tab" aria-selected="false" data-tab="favorites">我的收藏 <span id="favCount"></span></button>
+    <button class="tab" aria-selected="false" data-tab="guide">办事指南</button>
+  </div>
+</nav>
+<main class="wrap">
+  <section class="stats" aria-label="服务数据概览">
+    <div class="stat"><div class="num" id="stTotal">–</div><div class="lbl">上线服务事项（项）</div></div>
+    <div class="stat"><div class="num" id="stOnline">–</div><div class="lbl">可全程网办占比</div></div>
+    <div class="stat"><div class="num" id="stAvgDays">–</div><div class="lbl">平均办理时限（工作日）</div></div>
+    <div class="stat"><div class="num" id="stHandled">–</div><div class="lbl">累计办件量（件）</div></div>
+    <div class="stat chart-card"><h3>各类别服务数量（深色 = 可网办）</h3><div id="chart" role="img" aria-label="各类别服务数量条形图"></div></div>
+  </section>
+
+  <section class="toolbar" aria-label="搜索与筛选">
+    <div class="search-row">
+      <label class="search-box">
+        <span aria-hidden="true">🔍</span>
+        <input id="searchInput" type="search" placeholder="搜索事项，如：身份证 / 公积金提取 / 违章" aria-label="搜索服务事项">
+        <kbd>/</kbd>
+      </label>
+      <label class="toggle"><input type="checkbox" id="onlineOnly"> 只看可网办</label>
+      <select id="sortSelect" aria-label="排序方式">
+        <option value="popular">按办件量排序</option>
+        <option value="rating">按满意度排序</option>
+        <option value="duration">按办理时限排序</option>
+        <option value="fee">按费用排序</option>
+      </select>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="类别筛选"></div>
+  </section>
+
+  <p class="result-line" id="resultLine" aria-live="polite"></p>
+  <section class="grid" id="grid" aria-label="服务事项列表"></section>
+  <section id="guide" hidden style="background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)">
+    <h2 style="margin-bottom:10px">办事指南</h2>
+    <p>1. 在「办事服务」中搜索或按类别筛选事项，点击卡片查看所需材料清单，逐项勾选核对。</p>
+    <p>2. 标注「可网办」的事项可全程在线办理；标注「窗口办理」的事项请在详情中预约日期与时段，凭排队号到临港市政务服务中心（虚构地址：临港大道 1 号）办理。</p>
+    <p>3. 键盘操作：按 <kbd>/</kbd> 聚焦搜索框，方向键在卡片间移动，<kbd>Enter</kbd> 打开详情，<kbd>Esc</kbd> 关闭详情。</p>
+    <p>4. 本站为虚构演示，城市、机构、事项数据均为虚构，不受理任何真实业务。</p>
+  </section>
+</main>
+<footer>临港市政务服务中心（虚构） · 本页面为单文件离线演示，无任何外部请求 · 数据以 CC0 方式发布</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <div class="panel" id="panel"></div>
+</div>
+
+<script>
+"use strict";
+const SERVICES = [{"id": "HJ01", "name": "新生儿出生登记", "category": "户籍", "keywords": "出生 婴儿 上户口 新生儿", "documents": ["出生医学证明", "父母双方身份证", "父母结婚证", "户口簿"], "duration_days": 3, "fee_yuan": 0, "online": true, "rating": 4.9, "handled": 18420, "department": "市公安局临港分局", "description": "为在本市出生的新生儿办理户口登记，出生后一个月内申报。"}, {"id": "HJ02", "name": "户口迁入办理", "category": "户籍", "keywords": "迁户口 落户 迁移 迁入", "documents": ["迁入地准迁证", "原户口簿", "身份证", "房产证或租赁合同"], "duration_days": 7, "fee_yuan": 0, "online": false, "rating": 4.6, "handled": 9650, "department": "市公安局临港分局", "description": "因购房、就业、投靠亲属等原因将户口迁入临港市。"}, {"id": "HJ03", "name": "居民身份证换领", "category": "户籍", "keywords": "身份证 到期 换证 证件", "documents": ["原居民身份证", "户口簿"], "duration_days": 10, "fee_yuan": 20, "online": true, "rating": 4.8, "handled": 31280, "department": "市公安局临港分局", "description": "身份证有效期满或损坏换领，可自助拍照、邮寄到家。"}, {"id": "HJ04", "name": "居住证申领", "category": "户籍", "keywords": "居住证 暂住 外来人口", "documents": ["身份证", "居住地址证明", "劳动合同或在读证明"], "duration_days": 5, "fee_yuan": 0, "online": true, "rating": 4.5, "handled": 22140, "department": "市公安局临港分局", "description": "在本市连续居住满六个月的非户籍人口申领居住证。"}, {"id": "HJ05", "name": "户口簿补办", "category": "户籍", "keywords": "户口簿 丢失 补办", "documents": ["户主身份证", "遗失声明"], "duration_days": 1, "fee_yuan": 10, "online": false, "rating": 4.7, "handled": 4380, "department": "市公安局临港分局", "description": "户口簿遗失或损毁后申请补发，当场办结。"}, {"id": "HJ06", "name": "姓名变更登记", "category": "户籍", "keywords": "改名 姓名 变更", "documents": ["户口簿", "身份证", "变更理由说明", "相关证明材料"], "duration_days": 15, "fee_yuan": 0, "online": false, "rating": 4.3, "handled": 1260, "department": "市公安局临港分局", "description": "未成年人或有正当理由的成年人申请变更姓名登记。"}, {"id": "SB01", "name": "社保参保登记", "category": "社保", "keywords": "社保 参保 五险 入职", "documents": ["身份证", "劳动合同", "参保登记表"], "duration_days": 2, "fee_yuan": 0, "online": true, "rating": 4.8, "handled": 42600, "department": "市人力资源和社会保障局", "description": "用人单位为新入职员工办理社会保险参保登记。"}, {"id": "SB02", "name": "养老保险关系转移", "category": "社保", "keywords": "养老 转移 跨省 接续", "documents": ["身份证", "原参保地缴费凭证", "转移申请表"], "duration_days": 15, "fee_yuan": 0, "online": true, "rating": 4.6, "handled": 8930, "department": "市人力资源和社会保障局", "description": "跨地区就业时将养老保险关系转入临港市接续。"}, {"id": "SB03", "name": "失业保险金申领", "category": "社保", "keywords": "失业 失业金 补助", "documents": ["身份证", "解除劳动合同证明", "失业登记表"], "duration_days": 5, "fee_yuan": 0, "online": true, "rating": 4.7, "handled": 6740, "department": "市人力资源和社会保障局", "description": "非本人意愿中断就业后申领失业保险金。"}, {"id": "SB04", "name": "工伤认定申请", "category": "社保", "keywords": "工伤 认定 受伤 赔偿", "documents": ["工伤认定申请表", "劳动合同", "医疗诊断证明", "事故情况说明"], "duration_days": 30, "fee_yuan": 0, "online": false, "rating": 4.4, "handled": 2180, "department": "市人力资源和社会保障局", "description": "职工发生工伤后由单位或个人申请工伤认定。"}, {"id": "SB05", "name": "社保卡补换", "category": "社保", "keywords": "社保卡 丢失 补卡 换卡", "documents": ["身份证", "遗失声明"], "duration_days": 7, "fee_yuan": 25, "online": true, "rating": 4.8, "handled": 15960, "department": "市人力资源和社会保障局", "description": "社会保障卡遗失、损坏后补换，可邮寄到家。"}, {"id": "SB06", "name": "灵活就业参保", "category": "社保", "keywords": "灵活就业 自由职业 个人参保", "documents": ["身份证", "户口簿或居住证", "参保申请表"], "duration_days": 1, "fee_yuan": 0, "online": true, "rating": 4.7, "handled": 11230, "department": "市人力资源和社会保障局", "description": "无雇工个体工商户及灵活就业人员以个人身份参保。"}, {"id": "YB01", "name": "医保参保登记", "category": "医保", "keywords": "医保 参保 居民医保 缴费", "documents": ["身份证", "户口簿"], "duration_days": 1, "fee_yuan": 0, "online": true, "rating": 4.8, "handled": 38900, "department": "市医疗保障局", "description": "城乡居民基本医疗保险参保登记与缴费。"}, {"id": "YB02", "name": "异地就医备案", "category": "医保", "keywords": "异地 就医 备案 转诊", "documents": ["身份证", "医保电子凭证", "异地居住或转诊证明"], "duration_days": 1, "fee_yuan": 0, "online": true, "rating": 4.9, "handled": 14750, "department": "市医疗保障局", "description": "长期异地居住或转诊外地就医前办理备案，直接结算。"}, {"id": "YB03", "name": "医保费用报销", "category": "医保", "keywords": "报销 医疗费 结算 票据", "documents": ["医疗费用票据", "费用清单", "出院小结", "身份证", "银行卡"], "duration_days": 10, "fee_yuan": 0, "online": true, "rating": 4.6, "handled": 9840, "department": "市医疗保障局", "description": "未直接结算的医疗费用申请手工报销。"}, {"id": "YB04", "name": "门诊慢特病认定", "category": "医保", "keywords": "慢病 特殊病 门诊 高血压 糖尿病", "documents": ["身份证", "病历资料", "诊断证明"], "duration_days": 7, "fee_yuan": 0, "online": false, "rating": 4.5, "handled": 5620, "department": "市医疗保障局", "description": "高血压、糖尿病等门诊慢特病待遇资格认定。"}, {"id": "YB05", "name": "医保个人账户共济", "category": "医保", "keywords": "共济 个人账户 家人 绑定", "documents": ["双方身份证", "关系证明"], "duration_days": 1, "fee_yuan": 0, "online": true, "rating": 4.9, "handled": 20310, "department": "市医疗保障局", "description": "将医保个人账户余额共享给配偶、父母、子女使用。"}, {"id": "YB06", "name": "生育津贴申领", "category": "医保", "keywords": "生育 津贴 产假 生孩子", "documents": ["身份证", "出生医学证明", "出院小结", "生育服务证"], "duration_days": 15, "fee_yuan": 0, "online": true, "rating": 4.7, "handled": 4310, "department": "市医疗保障局", "description": "女职工生育后申领生育津贴，拨付至单位账户。"}, {"id": "GJ01", "name": "公积金提取", "category": "公积金", "keywords": "公积金 提取 取钱 购房", "documents": ["身份证", "购房合同", "提取申请表"], "duration_days": 3, "fee_yuan": 0, "online": true, "rating": 4.9, "handled": 27640, "department": "市住房公积金管理中心", "description": "购房、偿还贷款等情形提取住房公积金。"}, {"id": "GJ02", "name": "公积金贷款申请", "category": "公积金", "keywords": "公积金 贷款 买房 按揭", "documents": ["身份证", "购房合同", "收入证明", "征信授权书", "首付款凭证"], "duration_days": 20, "fee_yuan": 0, "online": false, "rating": 4.5, "handled": 6890, "department": "市住房公积金管理中心", "description": "使用住房公积金贷款购买自住住房。"}, {"id": "GJ03", "name": "公积金账户转移", "category": "公积金", "keywords": "公积金 转移 异地 接续", "documents": ["身份证", "原缴存地证明"], "duration_days": 5, "fee_yuan": 0, "online": true, "rating": 4.6, "handled": 3940, "department": "市住房公积金管理中心", "description": "异地就业时将公积金账户转入临港市。"}, {"id": "GJ04", "name": "租房提取公积金", "category": "公积金", "keywords": "租房 房租 提取 租赁", "documents": ["身份证", "房屋租赁合同", "租金发票"], "duration_days": 2, "fee_yuan": 0, "online": true, "rating": 4.8, "handled": 13120, "department": "市住房公积金管理中心", "description": "无房职工租房提取公积金支付房租。"}, {"id": "GJ05", "name": "公积金缴存证明", "category": "公积金", "keywords": "缴存证明 证明 打印", "documents": ["身份证"], "duration_days": 1, "fee_yuan": 0, "online": true, "rating": 4.9, "handled": 8450, "department": "市住房公积金管理中心", "description": "开具住房公积金缴存及贷款结清证明，可在线打印。"}, {"id": "GJ06", "name": "公积金提前还款", "category": "公积金", "keywords": "提前还款 还贷 结清", "documents": ["身份证", "贷款合同", "还款银行卡"], "duration_days": 3, "fee_yuan": 0, "online": true, "rating": 4.7, "handled": 5170, "department": "市住房公积金管理中心", "description": "公积金贷款部分或全部提前还款申请。"}, {"id": "JT01", "name": "驾驶证期满换证", "category": "交通", "keywords": "驾驶证 驾照 换证 到期", "documents": ["身份证", "原驾驶证", "体检证明"], "duration_days": 1, "fee_yuan": 10, "online": true, "rating": 4.9, "handled": 19870, "department": "市公安局交通警察支队", "description": "驾驶证有效期满换证，可在线体检、邮寄到家。"}, {"id": "JT02", "name": "机动车年检预约", "category": "交通", "keywords": "年检 检车 验车 预约", "documents": ["行驶证", "交强险保单"], "duration_days": 1, "fee_yuan": 260, "online": true, "rating": 4.6, "handled": 24310, "department": "市公安局交通警察支队", "description": "预约机动车安全技术检验，六年内免检车辆在线申领标志。"}, {"id": "JT03", "name": "交通违法处理", "category": "交通", "keywords": "违章 罚款 扣分 违法", "documents": ["驾驶证", "行驶证"], "duration_days": 1, "fee_yuan": 0, "online": true, "rating": 4.5, "handled": 51230, "department": "市公安局交通警察支队", "description": "查询并处理本人名下机动车交通违法记录。"}, {"id": "JT04", "name": "新车注册登记上牌", "category": "交通", "keywords": "上牌 新车 牌照 注册", "documents": ["购车发票", "车辆合格证", "交强险保单", "身份证", "购置税完税证明"], "duration_days": 2, "fee_yuan": 120, "online": false, "rating": 4.6, "handled": 10280, "department": "市公安局交通警察支队", "description": "新购机动车注册登记并核发号牌。"}, {"id": "JT05", "name": "驾驶证补办", "category": "交通", "keywords": "驾驶证 丢失 补办 驾照", "documents": ["身份证", "遗失声明"], "duration_days": 1, "fee_yuan": 10, "online": true, "rating": 4.8, "handled": 7640, "department": "市公安局交通警察支队", "description": "驾驶证遗失或损毁后申请补发。"}, {"id": "JT06", "name": "机动车过户登记", "category": "交通", "keywords": "过户 二手车 转让 车辆", "documents": ["双方身份证", "行驶证", "登记证书", "二手车交易发票"], "duration_days": 1, "fee_yuan": 80, "online": false, "rating": 4.4, "handled": 6930, "department": "市公安局交通警察支队", "description": "二手机动车所有权转移登记。"}, {"id": "QY01", "name": "企业设立登记", "category": "企业", "keywords": "营业执照 开公司 注册 设立 创业", "documents": ["公司章程", "股东身份证明", "住所证明", "设立登记申请书"], "duration_days": 3, "fee_yuan": 0, "online": true, "rating": 4.8, "handled": 12460, "department": "市市场监督管理局", "description": "新设有限责任公司一网通办，营业执照免费邮寄。"}, {"id": "QY02", "name": "营业执照变更", "category": "企业", "keywords": "变更 法人 地址 经营范围", "documents": ["变更登记申请书", "股东会决议", "营业执照正副本"], "duration_days": 3, "fee_yuan": 0, "online": true, "rating": 4.7, "handled": 7810, "department": "市市场监督管理局", "description": "企业名称、住所、法定代表人、经营范围等变更登记。"}, {"id": "QY03", "name": "税务登记与发票申领", "category": "企业", "keywords": "税务 发票 开票 纳税", "documents": ["营业执照", "法定代表人身份证", "银行开户证明"], "duration_days": 2, "fee_yuan": 0, "online": true, "rating": 4.6, "handled": 9320, "department": "国家税务总局临港市税务局", "description": "新办企业税务登记、税种核定与发票申领。"}, {"id": "QY04", "name": "食品经营许可", "category": "企业", "keywords": "食品 餐饮 许可证 饭店", "documents": ["营业执照", "经营场所平面图", "食品安全制度", "从业人员健康证"], "duration_days": 10, "fee_yuan": 0, "online": false, "rating": 4.4, "handled": 3480, "department": "市市场监督管理局", "description": "餐饮服务、食品销售经营许可核发。"}, {"id": "QY05", "name": "企业注销登记", "category": "企业", "keywords": "注销 关门 吊销 清算", "documents": ["注销登记申请书", "清算报告", "清税证明", "营业执照正副本"], "duration_days": 7, "fee_yuan": 0, "online": true, "rating": 4.5, "handled": 2960, "department": "市市场监督管理局", "description": "企业终止经营后办理注销登记，简易注销公示二十天。"}, {"id": "QY06", "name": "印章刻制备案", "category": "企业", "keywords": "印章 公章 刻章 备案", "documents": ["营业执照", "法定代表人身份证", "刻章申请表"], "duration_days": 1, "fee_yuan": 180, "online": true, "rating": 4.7, "handled": 8640, "department": "市公安局临港分局", "description": "企业公章、财务章等印章刻制备案。"}];
+const CATEGORIES = ["户籍","社保","医保","公积金","交通","企业"];
+const CAT_COLORS = {"户籍":"#14559e","社保":"#1c7c4d","医保":"#0e7c86","公积金":"#7a4fa3","交通":"#b26a00","企业":"#b02a21"};
+const TIME_SLOTS = ["09:00","09:30","10:00","10:30","11:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30"];
+
+const state = { query:"", category:"全部", onlineOnly:false, sort:"popular", tab:"services",
+                favorites:new Set(), currentId:null, checkedDocs:new Set(), bookDate:"", bookSlot:"", queueNo:"" };
+try { const saved = JSON.parse(localStorage.getItem("lingang-favorites") || "[]");
+      if (Array.isArray(saved)) saved.forEach(id => state.favorites.add(id)); } catch (e) { /* localStorage 不可用时静默降级 */ }
+function persistFavorites(){ try { localStorage.setItem("lingang-favorites", JSON.stringify([...state.favorites])); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("zh-CN");
+function stars(r){ const full = Math.round(r); return "★".repeat(full) + "☆".repeat(5 - full); }
+function feeText(f){ return f === 0 ? "免费" : "¥" + f; }
+
+function filtered(){
+  const q = state.query.trim().toLowerCase();
+  let list = SERVICES.filter(s => {
+    if (state.tab === "favorites" && !state.favorites.has(s.id)) return false;
+    if (state.category !== "全部" && s.category !== state.category) return false;
+    if (state.onlineOnly && !s.online) return false;
+    if (q) {
+      const hay = (s.name + " " + s.keywords + " " + s.category + " " + s.department).toLowerCase();
+      if (!q.split(/\s+/).every(tok => hay.includes(tok))) return false;
+    }
+    return true;
+  });
+  const by = {
+    popular:  (a,b) => b.handled - a.handled,
+    rating:   (a,b) => b.rating - a.rating || b.handled - a.handled,
+    duration: (a,b) => a.duration_days - b.duration_days || b.handled - a.handled,
+    fee:      (a,b) => a.fee_yuan - b.fee_yuan || b.handled - a.handled,
+  }[state.sort];
+  return list.sort(by);
+}
+
+function stats(){
+  const total = SERVICES.length;
+  const online = SERVICES.filter(s => s.online).length;
+  const avgDays = SERVICES.reduce((a,s) => a + s.duration_days, 0) / total;
+  const handled = SERVICES.reduce((a,s) => a + s.handled, 0);
+  const byCategory = {};
+  CATEGORIES.forEach(c => { const inCat = SERVICES.filter(s => s.category === c);
+    byCategory[c] = { total: inCat.length, online: inCat.filter(s => s.online).length }; });
+  return { total, online, onlinePct: Math.round(online / total * 1000) / 10,
+           avgDays: Math.round(avgDays * 100) / 100, handled, byCategory,
+           favorites: state.favorites.size };
+}
+
+function renderStats(){
+  const st = stats();
+  $("stTotal").textContent = st.total;
+  $("stOnline").textContent = st.onlinePct + "%";
+  $("stAvgDays").textContent = st.avgDays;
+  $("stHandled").textContent = fmt(st.handled);
+  const max = Math.max(...CATEGORIES.map(c => st.byCategory[c].total));
+  const W = 340, rowH = 24, labelW = 52, barW = W - labelW - 34;
+  let svg = `<svg viewBox="0 0 ${W} ${rowH * CATEGORIES.length}" width="100%" height="${rowH * CATEGORIES.length}" aria-hidden="true">`;
+  CATEGORIES.forEach((c, i) => {
+    const y = i * rowH + 4, d = st.byCategory[c];
+    const wTotal = barW * d.total / max, wOnline = barW * d.online / max;
+    svg += `<text x="0" y="${y + 13}" font-size="12" fill="#5b6b7a">${c}</text>`;
+    svg += `<rect x="${labelW}" y="${y}" width="${wTotal}" height="15" rx="4" fill="${CAT_COLORS[c]}" opacity="0.28"></rect>`;
+    svg += `<rect x="${labelW}" y="${y}" width="${wOnline}" height="15" rx="4" fill="${CAT_COLORS[c]}"></rect>`;
+    svg += `<text x="${labelW + wTotal + 6}" y="${y + 13}" font-size="12" fill="#1a2733">${d.online}/${d.total}</text>`;
+  });
+  $("chart").innerHTML = svg + "</svg>";
+}
+
+function renderChips(){
+  const counts = { "全部": SERVICES.length };
+  CATEGORIES.forEach(c => counts[c] = SERVICES.filter(s => s.category === c).length);
+  $("chips").innerHTML = ["全部", ...CATEGORIES].map(c =>
+    `<button class="chip" data-cat="${c}" aria-pressed="${state.category === c}">` +
+    (c === "全部" ? "" : `<span class="dot" style="background:${CAT_COLORS[c]}"></span>`) +
+    `${c}<span class="cnt">${counts[c]} 项</span></button>`).join("");
+  document.querySelectorAll(".chip").forEach(ch =>
+    ch.addEventListener("click", () => { state.category = ch.dataset.cat; render(); }));
+}
+
+function cardHTML(s){
+  const faved = state.favorites.has(s.id);
+  return `<article class="card" tabindex="0" data-id="${s.id}" aria-label="${s.name}">
+    <div class="top">
+      <span class="cat-tag" style="background:${CAT_COLORS[s.category]}">${s.category}</span>
+      <span class="mode-tag ${s.online ? "mode-online" : "mode-offline"}">${s.online ? "可网办" : "窗口办理"}</span>
+      <button class="fav-btn ${faved ? "faved" : ""}" data-fav="${s.id}" aria-label="${faved ? "取消收藏" : "收藏"}${s.name}" aria-pressed="${faved}">${faved ? "★" : "☆"}</button>
+    </div>
+    <h3>${s.name}</h3>
+    <div class="dept">${s.department}</div>
+    <div class="meta">
+      <span>时限 <b>${s.duration_days} 工作日</b></span>
+      <span>费用 <b>${feeText(s.fee_yuan)}</b></span>
+      <span>已办 <b>${fmt(s.handled)}</b> 件</span>
+      <span><span class="stars">${stars(s.rating)}</span> <b>${s.rating.toFixed(1)}</b></span>
+    </div>
+  </article>`;
+}
+
+function render(){
+  renderChips();
+  $("favCount").textContent = state.favorites.size ? `(${state.favorites.size})` : "";
+  const list = filtered();
+  const scope = state.tab === "favorites" ? "收藏中" : "全部事项中";
+  $("resultLine").innerHTML = `${scope}共找到 <b>${list.length}</b> 项服务` +
+    (state.category !== "全部" ? `（类别：${state.category}）` : "") +
+    (state.onlineOnly ? "（仅可网办）" : "") +
+    (state.query ? `（关键词「${state.query}」）` : "");
+  $("grid").innerHTML = list.length ? list.map(cardHTML).join("")
+    : `<div class="empty"><div class="big">🗂️</div>没有找到符合条件的服务事项<br>试试更换关键词或清除筛选条件</div>`;
+  document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", e => { if (!e.target.closest(".fav-btn")) openDetail(card.dataset.id); });
+    card.addEventListener("keydown", e => { if (e.key === "Enter") openDetail(card.dataset.id); });
+  });
+  document.querySelectorAll(".fav-btn").forEach(btn =>
+    btn.addEventListener("click", () => toggleFavorite(btn.dataset.fav)));
+}
+
+function toggleFavorite(id){
+  state.favorites.has(id) ? state.favorites.delete(id) : state.favorites.add(id);
+  persistFavorites(); render();
+  if (state.currentId === id) renderPanel();
+}
+
+/* ---------- 详情面板 ---------- */
+function nextDays(n){
+  const days = [], now = new Date();
+  for (let i = 1; days.length < n && i < 30; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    if (d.getDay() === 0 || d.getDay() === 6) continue; // 跳过周末
+    const iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    days.push({ iso, label: `${d.getMonth() + 1}月${d.getDate()}日 周${"日一二三四五六"[d.getDay()]}` });
+  }
+  return days;
+}
+// 确定性伪随机：同一事项+日期+时段的余号状态稳定，便于复现与验收
+function slotFull(id, date, slot){
+  let h = 0; const str = id + date + slot;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return h % 5 === 0;
+}
+function makeQueueNo(id, date, slot){
+  let h = 0; const str = "LG" + id + date + slot;
+  for (let i = 0; i < str.length; i++) h = (h * 33 + str.charCodeAt(i)) >>> 0;
+  return "LG-" + date.replaceAll("-", "") + "-" + String(h % 900 + 100);
+}
+
+function openDetail(id){
+  state.currentId = id; state.checkedDocs = new Set();
+  state.bookDate = nextDays(7)[0].iso; state.bookSlot = ""; state.queueNo = "";
+  renderPanel();
+  $("overlay").classList.add("open");
+}
+function closeDetail(){ $("overlay").classList.remove("open"); state.currentId = null; }
+
+function renderPanel(){
+  const s = SERVICES.find(x => x.id === state.currentId);
+  if (!s) return;
+  const done = state.checkedDocs.size, totalDocs = s.documents.length;
+  const pct = Math.round(done / totalDocs * 100);
+  const faved = state.favorites.has(s.id);
+  $("panel").innerHTML = `
+    <div class="top" style="display:flex;gap:8px;align-items:center">
+      <span class="cat-tag" style="background:${CAT_COLORS[s.category]}">${s.category}</span>
+      <span class="mode-tag ${s.online ? "mode-online" : "mode-offline"}">${s.online ? "可全程网办" : "窗口办理"}</span>
+      <span style="color:var(--muted);font-size:13px">事项编号 ${s.id}</span>
+      <button class="fav-btn ${faved ? "faved" : ""}" id="panelFav" aria-pressed="${faved}">${faved ? "★" : "☆"}</button>
+    </div>
+    <h2 id="panelTitle">${s.name}</h2>
+    <div class="dept">办理部门：${s.department}</div>
+    <p class="desc">${s.description}</p>
+    <div class="fact-grid">
+      <div class="fact"><div class="v">${s.duration_days} 工作日</div><div class="k">承诺时限</div></div>
+      <div class="fact"><div class="v">${feeText(s.fee_yuan)}</div><div class="k">收费标准</div></div>
+      <div class="fact"><div class="v">${fmt(s.handled)} 件</div><div class="k">累计办件</div></div>
+      <div class="fact"><div class="v">${s.rating.toFixed(1)} 分</div><div class="k">群众满意度</div></div>
+    </div>
+    <h4>所需材料清单（已备齐 ${done}/${totalDocs}，${pct}%）</h4>
+    <div class="progress-track"><div class="progress-fill" id="docProgress" style="width:${pct}%"></div></div>
+    ${s.documents.map((d, i) => `<label class="doc-item ${state.checkedDocs.has(i) ? "done" : ""}">
+      <input type="checkbox" data-doc="${i}" ${state.checkedDocs.has(i) ? "checked" : ""}><span>${d}</span></label>`).join("")}
+    <p id="docHint" style="color:${done === totalDocs ? "var(--ok)" : "var(--muted)"};font-size:14px">
+      ${done === totalDocs ? "✓ 材料已全部备齐，可以预约办理。" : "逐项勾选已备齐的材料，全部备齐后即可预约。"}</p>
+    <h4>${s.online ? "在线预约（也可直接网办）" : "窗口预约取号"}</h4>
+    <div class="book-row">
+      <select id="bookDate" aria-label="预约日期">
+        ${nextDays(7).map(d => `<option value="${d.iso}" ${d.iso === state.bookDate ? "selected" : ""}>${d.label}</option>`).join("")}
+      </select>
+      <span style="color:var(--muted);font-size:14px">选择时段（灰色为已约满）：</span>
+    </div>
+    <div class="slots" id="slots">
+      ${TIME_SLOTS.map(t => {
+        const full = slotFull(s.id, state.bookDate, t);
+        return `<button class="slot" data-slot="${t}" aria-pressed="${state.bookSlot === t}" ${full ? "disabled" : ""}>${t}${full ? " 满" : ""}</button>`;
+      }).join("")}
+    </div>
+    <div class="ticket ${state.queueNo ? "show" : ""}" id="ticket">
+      <div>预约成功 · 您的排队号</div>
+      <div class="qnum" id="queueNo">${state.queueNo}</div>
+      <div id="ticketDetail">${state.queueNo ? `${s.name} · ${state.bookDate} ${state.bookSlot} · 请提前 10 分钟到达政务服务中心` : ""}</div>
+    </div>
+    <div class="panel-foot">
+      <button class="btn btn-ghost" id="panelClose">关闭</button>
+      <button class="btn btn-primary" id="bookBtn" ${state.bookSlot ? "" : "disabled"}>确认预约取号</button>
+    </div>`;
+  $("panelFav").addEventListener("click", () => toggleFavorite(s.id));
+  $("panelClose").addEventListener("click", closeDetail);
+  document.querySelectorAll("[data-doc]").forEach(cb => cb.addEventListener("change", () => {
+    const i = Number(cb.dataset.doc);
+    cb.checked ? state.checkedDocs.add(i) : state.checkedDocs.delete(i);
+    renderPanel();
+  }));
+  $("bookDate").addEventListener("change", e => { state.bookDate = e.target.value; state.bookSlot = ""; state.queueNo = ""; renderPanel(); });
+  document.querySelectorAll(".slot:not(:disabled)").forEach(btn => btn.addEventListener("click", () => {
+    state.bookSlot = btn.dataset.slot; renderPanel();
+  }));
+  $("bookBtn").addEventListener("click", () => {
+    if (!state.bookSlot) return;
+    state.queueNo = makeQueueNo(s.id, state.bookDate, state.bookSlot);
+    renderPanel();
+  });
+}
+
+/* ---------- 控件绑定 ---------- */
+$("searchInput").addEventListener("input", e => { state.query = e.target.value; render(); });
+$("onlineOnly").addEventListener("change", e => { state.onlineOnly = e.target.checked; render(); });
+$("sortSelect").addEventListener("change", e => { state.sort = e.target.value; render(); });
+document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
+  state.tab = tab.dataset.tab;
+  $("guide").hidden = state.tab !== "guide";
+  $("grid").style.display = state.tab === "guide" ? "none" : "";
+  $("resultLine").style.display = state.tab === "guide" ? "none" : "";
+  render();
+}));
+$("overlay").addEventListener("click", e => { if (e.target === $("overlay")) closeDetail(); });
+
+/* ---------- 键盘导航 ---------- */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && state.currentId) { closeDetail(); return; }
+  const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if (e.key === "/" && !typing) { e.preventDefault(); $("searchInput").focus(); return; }
+  if (typing || state.currentId) return;
+  const cards = [...document.querySelectorAll(".card")];
+  if (!cards.length) return;
+  const idx = cards.indexOf(document.activeElement);
+  const cols = Math.max(1, Math.round($("grid").offsetWidth / (cards[0].offsetWidth + 14)));
+  let next = null;
+  if (e.key === "ArrowRight") next = idx < 0 ? 0 : Math.min(cards.length - 1, idx + 1);
+  else if (e.key === "ArrowLeft") next = idx < 0 ? 0 : Math.max(0, idx - 1);
+  else if (e.key === "ArrowDown") next = idx < 0 ? 0 : Math.min(cards.length - 1, idx + cols);
+  else if (e.key === "ArrowUp") next = idx < 0 ? 0 : Math.max(0, idx - cols);
+  if (next !== null) { e.preventDefault(); cards[next].focus(); }
+});
+
+renderStats();
+render();
+
+/* ---------- 验收 / 测试接口 ---------- */
+window.__app = {
+  count: () => SERVICES.length,
+  visible: () => filtered().length,
+  visibleIds: () => filtered().map(s => s.id),
+  search: q => { state.query = String(q); $("searchInput").value = state.query; render(); return filtered().length; },
+  setCategory: c => { state.category = c; render(); return filtered().length; },
+  setOnlineOnly: b => { state.onlineOnly = !!b; $("onlineOnly").checked = state.onlineOnly; render(); return filtered().length; },
+  setSort: s => { state.sort = s; $("sortSelect").value = s; render(); return filtered().map(x => x.id); },
+  categories: () => [...CATEGORIES],
+  data: () => SERVICES,
+  stats,
+  openDetail, closeDetail,
+  currentId: () => state.currentId,
+  toggleFavorite,
+  favorites: () => [...state.favorites],
+  checkDoc: i => { state.checkedDocs.add(i); renderPanel(); return state.checkedDocs.size; },
+  docProgress: () => { const s = SERVICES.find(x => x.id === state.currentId);
+    return s ? { done: state.checkedDocs.size, total: s.documents.length } : null; },
+  book: (date, slot) => { if (date) state.bookDate = date; if (slot) state.bookSlot = slot;
+    if (!state.bookSlot || slotFull(state.currentId, state.bookDate, state.bookSlot)) return "";
+    state.queueNo = makeQueueNo(state.currentId, state.bookDate, state.bookSlot); renderPanel(); return state.queueNo; },
+  queueNo: () => state.queueNo,
+};
+</script>
+</body>
+</html>

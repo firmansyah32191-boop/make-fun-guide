@@ -1,0 +1,654 @@
+[
+  {
+    "id": "HJ01",
+    "name": "新生儿出生登记",
+    "category": "户籍",
+    "keywords": "出生 婴儿 上户口 新生儿",
+    "documents": [
+      "出生医学证明",
+      "父母双方身份证",
+      "父母结婚证",
+      "户口簿"
+    ],
+    "duration_days": 3,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.9,
+    "handled": 18420,
+    "department": "市公安局临港分局",
+    "description": "为在本市出生的新生儿办理户口登记，出生后一个月内申报。"
+  },
+  {
+    "id": "HJ02",
+    "name": "户口迁入办理",
+    "category": "户籍",
+    "keywords": "迁户口 落户 迁移 迁入",
+    "documents": [
+      "迁入地准迁证",
+      "原户口簿",
+      "身份证",
+      "房产证或租赁合同"
+    ],
+    "duration_days": 7,
+    "fee_yuan": 0,
+    "online": false,
+    "rating": 4.6,
+    "handled": 9650,
+    "department": "市公安局临港分局",
+    "description": "因购房、就业、投靠亲属等原因将户口迁入临港市。"
+  },
+  {
+    "id": "HJ03",
+    "name": "居民身份证换领",
+    "category": "户籍",
+    "keywords": "身份证 到期 换证 证件",
+    "documents": [
+      "原居民身份证",
+      "户口簿"
+    ],
+    "duration_days": 10,
+    "fee_yuan": 20,
+    "online": true,
+    "rating": 4.8,
+    "handled": 31280,
+    "department": "市公安局临港分局",
+    "description": "身份证有效期满或损坏换领，可自助拍照、邮寄到家。"
+  },
+  {
+    "id": "HJ04",
+    "name": "居住证申领",
+    "category": "户籍",
+    "keywords": "居住证 暂住 外来人口",
+    "documents": [
+      "身份证",
+      "居住地址证明",
+      "劳动合同或在读证明"
+    ],
+    "duration_days": 5,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.5,
+    "handled": 22140,
+    "department": "市公安局临港分局",
+    "description": "在本市连续居住满六个月的非户籍人口申领居住证。"
+  },
+  {
+    "id": "HJ05",
+    "name": "户口簿补办",
+    "category": "户籍",
+    "keywords": "户口簿 丢失 补办",
+    "documents": [
+      "户主身份证",
+      "遗失声明"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 10,
+    "online": false,
+    "rating": 4.7,
+    "handled": 4380,
+    "department": "市公安局临港分局",
+    "description": "户口簿遗失或损毁后申请补发，当场办结。"
+  },
+  {
+    "id": "HJ06",
+    "name": "姓名变更登记",
+    "category": "户籍",
+    "keywords": "改名 姓名 变更",
+    "documents": [
+      "户口簿",
+      "身份证",
+      "变更理由说明",
+      "相关证明材料"
+    ],
+    "duration_days": 15,
+    "fee_yuan": 0,
+    "online": false,
+    "rating": 4.3,
+    "handled": 1260,
+    "department": "市公安局临港分局",
+    "description": "未成年人或有正当理由的成年人申请变更姓名登记。"
+  },
+  {
+    "id": "SB01",
+    "name": "社保参保登记",
+    "category": "社保",
+    "keywords": "社保 参保 五险 入职",
+    "documents": [
+      "身份证",
+      "劳动合同",
+      "参保登记表"
+    ],
+    "duration_days": 2,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.8,
+    "handled": 42600,
+    "department": "市人力资源和社会保障局",
+    "description": "用人单位为新入职员工办理社会保险参保登记。"
+  },
+  {
+    "id": "SB02",
+    "name": "养老保险关系转移",
+    "category": "社保",
+    "keywords": "养老 转移 跨省 接续",
+    "documents": [
+      "身份证",
+      "原参保地缴费凭证",
+      "转移申请表"
+    ],
+    "duration_days": 15,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.6,
+    "handled": 8930,
+    "department": "市人力资源和社会保障局",
+    "description": "跨地区就业时将养老保险关系转入临港市接续。"
+  },
+  {
+    "id": "SB03",
+    "name": "失业保险金申领",
+    "category": "社保",
+    "keywords": "失业 失业金 补助",
+    "documents": [
+      "身份证",
+      "解除劳动合同证明",
+      "失业登记表"
+    ],
+    "duration_days": 5,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.7,
+    "handled": 6740,
+    "department": "市人力资源和社会保障局",
+    "description": "非本人意愿中断就业后申领失业保险金。"
+  },
+  {
+    "id": "SB04",
+    "name": "工伤认定申请",
+    "category": "社保",
+    "keywords": "工伤 认定 受伤 赔偿",
+    "documents": [
+      "工伤认定申请表",
+      "劳动合同",
+      "医疗诊断证明",
+      "事故情况说明"
+    ],
+    "duration_days": 30,
+    "fee_yuan": 0,
+    "online": false,
+    "rating": 4.4,
+    "handled": 2180,
+    "department": "市人力资源和社会保障局",
+    "description": "职工发生工伤后由单位或个人申请工伤认定。"
+  },
+  {
+    "id": "SB05",
+    "name": "社保卡补换",
+    "category": "社保",
+    "keywords": "社保卡 丢失 补卡 换卡",
+    "documents": [
+      "身份证",
+      "遗失声明"
+    ],
+    "duration_days": 7,
+    "fee_yuan": 25,
+    "online": true,
+    "rating": 4.8,
+    "handled": 15960,
+    "department": "市人力资源和社会保障局",
+    "description": "社会保障卡遗失、损坏后补换，可邮寄到家。"
+  },
+  {
+    "id": "SB06",
+    "name": "灵活就业参保",
+    "category": "社保",
+    "keywords": "灵活就业 自由职业 个人参保",
+    "documents": [
+      "身份证",
+      "户口簿或居住证",
+      "参保申请表"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.7,
+    "handled": 11230,
+    "department": "市人力资源和社会保障局",
+    "description": "无雇工个体工商户及灵活就业人员以个人身份参保。"
+  },
+  {
+    "id": "YB01",
+    "name": "医保参保登记",
+    "category": "医保",
+    "keywords": "医保 参保 居民医保 缴费",
+    "documents": [
+      "身份证",
+      "户口簿"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.8,
+    "handled": 38900,
+    "department": "市医疗保障局",
+    "description": "城乡居民基本医疗保险参保登记与缴费。"
+  },
+  {
+    "id": "YB02",
+    "name": "异地就医备案",
+    "category": "医保",
+    "keywords": "异地 就医 备案 转诊",
+    "documents": [
+      "身份证",
+      "医保电子凭证",
+      "异地居住或转诊证明"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.9,
+    "handled": 14750,
+    "department": "市医疗保障局",
+    "description": "长期异地居住或转诊外地就医前办理备案，直接结算。"
+  },
+  {
+    "id": "YB03",
+    "name": "医保费用报销",
+    "category": "医保",
+    "keywords": "报销 医疗费 结算 票据",
+    "documents": [
+      "医疗费用票据",
+      "费用清单",
+      "出院小结",
+      "身份证",
+      "银行卡"
+    ],
+    "duration_days": 10,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.6,
+    "handled": 9840,
+    "department": "市医疗保障局",
+    "description": "未直接结算的医疗费用申请手工报销。"
+  },
+  {
+    "id": "YB04",
+    "name": "门诊慢特病认定",
+    "category": "医保",
+    "keywords": "慢病 特殊病 门诊 高血压 糖尿病",
+    "documents": [
+      "身份证",
+      "病历资料",
+      "诊断证明"
+    ],
+    "duration_days": 7,
+    "fee_yuan": 0,
+    "online": false,
+    "rating": 4.5,
+    "handled": 5620,
+    "department": "市医疗保障局",
+    "description": "高血压、糖尿病等门诊慢特病待遇资格认定。"
+  },
+  {
+    "id": "YB05",
+    "name": "医保个人账户共济",
+    "category": "医保",
+    "keywords": "共济 个人账户 家人 绑定",
+    "documents": [
+      "双方身份证",
+      "关系证明"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.9,
+    "handled": 20310,
+    "department": "市医疗保障局",
+    "description": "将医保个人账户余额共享给配偶、父母、子女使用。"
+  },
+  {
+    "id": "YB06",
+    "name": "生育津贴申领",
+    "category": "医保",
+    "keywords": "生育 津贴 产假 生孩子",
+    "documents": [
+      "身份证",
+      "出生医学证明",
+      "出院小结",
+      "生育服务证"
+    ],
+    "duration_days": 15,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.7,
+    "handled": 4310,
+    "department": "市医疗保障局",
+    "description": "女职工生育后申领生育津贴，拨付至单位账户。"
+  },
+  {
+    "id": "GJ01",
+    "name": "公积金提取",
+    "category": "公积金",
+    "keywords": "公积金 提取 取钱 购房",
+    "documents": [
+      "身份证",
+      "购房合同",
+      "提取申请表"
+    ],
+    "duration_days": 3,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.9,
+    "handled": 27640,
+    "department": "市住房公积金管理中心",
+    "description": "购房、偿还贷款等情形提取住房公积金。"
+  },
+  {
+    "id": "GJ02",
+    "name": "公积金贷款申请",
+    "category": "公积金",
+    "keywords": "公积金 贷款 买房 按揭",
+    "documents": [
+      "身份证",
+      "购房合同",
+      "收入证明",
+      "征信授权书",
+      "首付款凭证"
+    ],
+    "duration_days": 20,
+    "fee_yuan": 0,
+    "online": false,
+    "rating": 4.5,
+    "handled": 6890,
+    "department": "市住房公积金管理中心",
+    "description": "使用住房公积金贷款购买自住住房。"
+  },
+  {
+    "id": "GJ03",
+    "name": "公积金账户转移",
+    "category": "公积金",
+    "keywords": "公积金 转移 异地 接续",
+    "documents": [
+      "身份证",
+      "原缴存地证明"
+    ],
+    "duration_days": 5,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.6,
+    "handled": 3940,
+    "department": "市住房公积金管理中心",
+    "description": "异地就业时将公积金账户转入临港市。"
+  },
+  {
+    "id": "GJ04",
+    "name": "租房提取公积金",
+    "category": "公积金",
+    "keywords": "租房 房租 提取 租赁",
+    "documents": [
+      "身份证",
+      "房屋租赁合同",
+      "租金发票"
+    ],
+    "duration_days": 2,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.8,
+    "handled": 13120,
+    "department": "市住房公积金管理中心",
+    "description": "无房职工租房提取公积金支付房租。"
+  },
+  {
+    "id": "GJ05",
+    "name": "公积金缴存证明",
+    "category": "公积金",
+    "keywords": "缴存证明 证明 打印",
+    "documents": [
+      "身份证"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.9,
+    "handled": 8450,
+    "department": "市住房公积金管理中心",
+    "description": "开具住房公积金缴存及贷款结清证明，可在线打印。"
+  },
+  {
+    "id": "GJ06",
+    "name": "公积金提前还款",
+    "category": "公积金",
+    "keywords": "提前还款 还贷 结清",
+    "documents": [
+      "身份证",
+      "贷款合同",
+      "还款银行卡"
+    ],
+    "duration_days": 3,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.7,
+    "handled": 5170,
+    "department": "市住房公积金管理中心",
+    "description": "公积金贷款部分或全部提前还款申请。"
+  },
+  {
+    "id": "JT01",
+    "name": "驾驶证期满换证",
+    "category": "交通",
+    "keywords": "驾驶证 驾照 换证 到期",
+    "documents": [
+      "身份证",
+      "原驾驶证",
+      "体检证明"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 10,
+    "online": true,
+    "rating": 4.9,
+    "handled": 19870,
+    "department": "市公安局交通警察支队",
+    "description": "驾驶证有效期满换证，可在线体检、邮寄到家。"
+  },
+  {
+    "id": "JT02",
+    "name": "机动车年检预约",
+    "category": "交通",
+    "keywords": "年检 检车 验车 预约",
+    "documents": [
+      "行驶证",
+      "交强险保单"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 260,
+    "online": true,
+    "rating": 4.6,
+    "handled": 24310,
+    "department": "市公安局交通警察支队",
+    "description": "预约机动车安全技术检验，六年内免检车辆在线申领标志。"
+  },
+  {
+    "id": "JT03",
+    "name": "交通违法处理",
+    "category": "交通",
+    "keywords": "违章 罚款 扣分 违法",
+    "documents": [
+      "驾驶证",
+      "行驶证"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.5,
+    "handled": 51230,
+    "department": "市公安局交通警察支队",
+    "description": "查询并处理本人名下机动车交通违法记录。"
+  },
+  {
+    "id": "JT04",
+    "name": "新车注册登记上牌",
+    "category": "交通",
+    "keywords": "上牌 新车 牌照 注册",
+    "documents": [
+      "购车发票",
+      "车辆合格证",
+      "交强险保单",
+      "身份证",
+      "购置税完税证明"
+    ],
+    "duration_days": 2,
+    "fee_yuan": 120,
+    "online": false,
+    "rating": 4.6,
+    "handled": 10280,
+    "department": "市公安局交通警察支队",
+    "description": "新购机动车注册登记并核发号牌。"
+  },
+  {
+    "id": "JT05",
+    "name": "驾驶证补办",
+    "category": "交通",
+    "keywords": "驾驶证 丢失 补办 驾照",
+    "documents": [
+      "身份证",
+      "遗失声明"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 10,
+    "online": true,
+    "rating": 4.8,
+    "handled": 7640,
+    "department": "市公安局交通警察支队",
+    "description": "驾驶证遗失或损毁后申请补发。"
+  },
+  {
+    "id": "JT06",
+    "name": "机动车过户登记",
+    "category": "交通",
+    "keywords": "过户 二手车 转让 车辆",
+    "documents": [
+      "双方身份证",
+      "行驶证",
+      "登记证书",
+      "二手车交易发票"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 80,
+    "online": false,
+    "rating": 4.4,
+    "handled": 6930,
+    "department": "市公安局交通警察支队",
+    "description": "二手机动车所有权转移登记。"
+  },
+  {
+    "id": "QY01",
+    "name": "企业设立登记",
+    "category": "企业",
+    "keywords": "营业执照 开公司 注册 设立 创业",
+    "documents": [
+      "公司章程",
+      "股东身份证明",
+      "住所证明",
+      "设立登记申请书"
+    ],
+    "duration_days": 3,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.8,
+    "handled": 12460,
+    "department": "市市场监督管理局",
+    "description": "新设有限责任公司一网通办，营业执照免费邮寄。"
+  },
+  {
+    "id": "QY02",
+    "name": "营业执照变更",
+    "category": "企业",
+    "keywords": "变更 法人 地址 经营范围",
+    "documents": [
+      "变更登记申请书",
+      "股东会决议",
+      "营业执照正副本"
+    ],
+    "duration_days": 3,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.7,
+    "handled": 7810,
+    "department": "市市场监督管理局",
+    "description": "企业名称、住所、法定代表人、经营范围等变更登记。"
+  },
+  {
+    "id": "QY03",
+    "name": "税务登记与发票申领",
+    "category": "企业",
+    "keywords": "税务 发票 开票 纳税",
+    "documents": [
+      "营业执照",
+      "法定代表人身份证",
+      "银行开户证明"
+    ],
+    "duration_days": 2,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.6,
+    "handled": 9320,
+    "department": "国家税务总局临港市税务局",
+    "description": "新办企业税务登记、税种核定与发票申领。"
+  },
+  {
+    "id": "QY04",
+    "name": "食品经营许可",
+    "category": "企业",
+    "keywords": "食品 餐饮 许可证 饭店",
+    "documents": [
+      "营业执照",
+      "经营场所平面图",
+      "食品安全制度",
+      "从业人员健康证"
+    ],
+    "duration_days": 10,
+    "fee_yuan": 0,
+    "online": false,
+    "rating": 4.4,
+    "handled": 3480,
+    "department": "市市场监督管理局",
+    "description": "餐饮服务、食品销售经营许可核发。"
+  },
+  {
+    "id": "QY05",
+    "name": "企业注销登记",
+    "category": "企业",
+    "keywords": "注销 关门 吊销 清算",
+    "documents": [
+      "注销登记申请书",
+      "清算报告",
+      "清税证明",
+      "营业执照正副本"
+    ],
+    "duration_days": 7,
+    "fee_yuan": 0,
+    "online": true,
+    "rating": 4.5,
+    "handled": 2960,
+    "department": "市市场监督管理局",
+    "description": "企业终止经营后办理注销登记，简易注销公示二十天。"
+  },
+  {
+    "id": "QY06",
+    "name": "印章刻制备案",
+    "category": "企业",
+    "keywords": "印章 公章 刻章 备案",
+    "documents": [
+      "营业执照",
+      "法定代表人身份证",
+      "刻章申请表"
+    ],
+    "duration_days": 1,
+    "fee_yuan": 180,
+    "online": true,
+    "rating": 4.7,
+    "handled": 8640,
+    "department": "市公安局临港分局",
+    "description": "企业公章、财务章等印章刻制备案。"
+  }
+]

@@ -1,0 +1,371 @@
+[
+  {
+    "id": "m01",
+    "year": 1926,
+    "title": "1号线首段通车",
+    "category": "线路开通",
+    "description": "临港市第一条轨道交通线路在旧码头与中央车站之间开通，全长6.4公里，设站7座，城市由此进入轨道交通时代。",
+    "importance": 5,
+    "line": "1号线"
+  },
+  {
+    "id": "m02",
+    "year": 1928,
+    "title": "中央车站落成",
+    "category": "车站",
+    "description": "中央车站主体建筑竣工，钟楼与拱形站厅成为城市地标，站内设有当时全市唯一的地下换乘通道。",
+    "importance": 3,
+    "line": "1号线"
+  },
+  {
+    "id": "m03",
+    "year": 1931,
+    "title": "首批木质车厢投入运营",
+    "category": "车辆",
+    "description": "首批12节本地组装的木质车厢上线，单节载客约80人，车厢内饰采用临港本地木材。",
+    "importance": 3,
+    "line": "1号线"
+  },
+  {
+    "id": "m04",
+    "year": 1935,
+    "title": "手动闭塞信号系统启用",
+    "category": "技术",
+    "description": "全线启用手动闭塞信号与路签交接制度，列车最小间隔由15分钟缩短至8分钟。",
+    "importance": 2,
+    "line": "全网"
+  },
+  {
+    "id": "m05",
+    "year": 1938,
+    "title": "首套通勤月票发行",
+    "category": "运营",
+    "description": "面向码头与纺织厂工人的通勤月票首次发行，月票价格相当于普通工人两日工资。",
+    "importance": 2,
+    "line": "全网"
+  },
+  {
+    "id": "m06",
+    "year": 1942,
+    "title": "临港码头站扩建",
+    "category": "车站",
+    "description": "码头站站台延长至120米并增设货运支线接口，实现客货分流。",
+    "importance": 3,
+    "line": "1号线"
+  },
+  {
+    "id": "m07",
+    "year": 1945,
+    "title": "全线恢复双向运营",
+    "category": "运营",
+    "description": "经过集中抢修，全线恢复双向运营，首班恢复列车在中央车站举行简短仪式。",
+    "importance": 3,
+    "line": "全网"
+  },
+  {
+    "id": "m08",
+    "year": 1947,
+    "title": "2号线一期开通",
+    "category": "线路开通",
+    "description": "2号线一期连接老城与城西工业区，全长9.1公里，首次实现与1号线在中央车站换乘。",
+    "importance": 4,
+    "line": "2号线"
+  },
+  {
+    "id": "m09",
+    "year": 1950,
+    "title": "国产钢制车厢下线",
+    "category": "车辆",
+    "description": "临港车辆厂首批钢制车厢下线，车体强度与防火性能显著提升，逐步替代木质车厢。",
+    "importance": 3,
+    "line": "2号线"
+  },
+  {
+    "id": "m10",
+    "year": 1952,
+    "title": "工人新村站启用",
+    "category": "车站",
+    "description": "服务城西职工居住区的工人新村站启用，早高峰增开大站快车停靠该站。",
+    "importance": 2,
+    "line": "2号线"
+  },
+  {
+    "id": "m11",
+    "year": 1954,
+    "title": "电力牵引改造完成",
+    "category": "技术",
+    "description": "全网完成由蒸汽机车向电力牵引的改造，列车加速性能提升，隧道内空气质量明显改善。",
+    "importance": 4,
+    "line": "全网"
+  },
+  {
+    "id": "m12",
+    "year": 1957,
+    "title": "夜间列车服务开通",
+    "category": "运营",
+    "description": "1号线开通至午夜的夜间列车服务，方便码头夜班工人与剧院散场观众出行。",
+    "importance": 2,
+    "line": "1号线"
+  },
+  {
+    "id": "m13",
+    "year": 1959,
+    "title": "2号线北延段开通",
+    "category": "线路开通",
+    "description": "2号线向北延伸至纺织城，新增3座车站，城北居民首次接入轨道交通网。",
+    "importance": 3,
+    "line": "2号线"
+  },
+  {
+    "id": "m14",
+    "year": 1960,
+    "title": "环线东段贯通",
+    "category": "线路开通",
+    "description": "环线东段建成通车，连接码头、中央车站与城东新区，初步形成环形骨架。",
+    "importance": 4,
+    "line": "环线"
+  },
+  {
+    "id": "m15",
+    "year": 1963,
+    "title": "大学城站启用",
+    "category": "车站",
+    "description": "大学城站随临港大学新校区同步启用，站厅墙面镶嵌学生创作的陶板壁画。",
+    "importance": 3,
+    "line": "环线"
+  },
+  {
+    "id": "m16",
+    "year": 1966,
+    "title": "空调试验车上线",
+    "category": "车辆",
+    "description": "一列加装车载空调的试验车在环线试运行，夏季车厢温度可降低约6摄氏度。",
+    "importance": 2,
+    "line": "环线"
+  },
+  {
+    "id": "m17",
+    "year": 1969,
+    "title": "无线调度系统投用",
+    "category": "技术",
+    "description": "列车无线调度电话系统投用，调度员首次可与运行中的司机直接通话。",
+    "importance": 3,
+    "line": "全网"
+  },
+  {
+    "id": "m18",
+    "year": 1972,
+    "title": "票价分区制度实施",
+    "category": "运营",
+    "description": "全网实施按区间计价的分区票价，长距离出行票价封顶，短途票价下调。",
+    "importance": 2,
+    "line": "全网"
+  },
+  {
+    "id": "m19",
+    "year": 1975,
+    "title": "3号线跨江段通车",
+    "category": "线路开通",
+    "description": "3号线跨江隧道建成通车，江南江北首次由轨道交通直接连通，跨江通勤时间缩短至12分钟。",
+    "importance": 5,
+    "line": "3号线"
+  },
+  {
+    "id": "m20",
+    "year": 1978,
+    "title": "江北枢纽站建成",
+    "category": "车站",
+    "description": "江北枢纽站集轨道交通、长途汽车与轮渡于一体，成为江北地区最大的综合交通枢纽。",
+    "importance": 4,
+    "line": "3号线"
+  },
+  {
+    "id": "m21",
+    "year": 1979,
+    "title": "旅游观光专列开行",
+    "category": "运营",
+    "description": "环线周末开行旅游观光专列，沿途讲解城市历史，首年接待乘客超过20万人次。",
+    "importance": 2,
+    "line": "环线"
+  },
+  {
+    "id": "m22",
+    "year": 1981,
+    "title": "六节编组列车普及",
+    "category": "车辆",
+    "description": "主力线路全面采用六节编组列车，单列运能提升至约1400人。",
+    "importance": 3,
+    "line": "3号线"
+  },
+  {
+    "id": "m23",
+    "year": 1984,
+    "title": "自动售票机试点",
+    "category": "技术",
+    "description": "中央车站与江北枢纽站试点自动售票机，支持硬币与纸币，排队购票时间明显缩短。",
+    "importance": 3,
+    "line": "全网"
+  },
+  {
+    "id": "m24",
+    "year": 1987,
+    "title": "换乘优惠政策推出",
+    "category": "运营",
+    "description": "推出30分钟内换乘票价优惠，鼓励乘客通过换乘到达目的地，路网客流分布更均衡。",
+    "importance": 2,
+    "line": "全网"
+  },
+  {
+    "id": "m25",
+    "year": 1990,
+    "title": "机场线开通",
+    "category": "线路开通",
+    "description": "机场线连接中央车站与临港国际机场，全程28分钟，设行李专用车厢。",
+    "importance": 4,
+    "line": "机场线"
+  },
+  {
+    "id": "m26",
+    "year": 1993,
+    "title": "市博物馆站主题装修",
+    "category": "车站",
+    "description": "市博物馆站完成主题装修，站厅以轨道交通百年藏品复制件为装饰元素。",
+    "importance": 3,
+    "line": "2号线"
+  },
+  {
+    "id": "m27",
+    "year": 1996,
+    "title": "不锈钢车体列车交付",
+    "category": "车辆",
+    "description": "首批不锈钢车体列车交付机场线，车体免涂装、耐腐蚀，维护周期延长一倍。",
+    "importance": 3,
+    "line": "机场线"
+  },
+  {
+    "id": "m28",
+    "year": 1999,
+    "title": "移动闭塞信号升级",
+    "category": "技术",
+    "description": "主力线路升级为基于通信的移动闭塞信号系统，最小行车间隔缩短至2分钟。",
+    "importance": 4,
+    "line": "全网"
+  },
+  {
+    "id": "m29",
+    "year": 2002,
+    "title": "智能交通卡全网通用",
+    "category": "运营",
+    "description": "非接触式智能交通卡在全网启用，乘客刷卡进出站，月票与分区票价自动结算。",
+    "importance": 4,
+    "line": "全网"
+  },
+  {
+    "id": "m30",
+    "year": 2005,
+    "title": "4号线与5号线同日开通",
+    "category": "线路开通",
+    "description": "4号线与5号线同日开通，路网总里程突破150公里，换乘站增至14座。",
+    "importance": 5,
+    "line": "4号线"
+  },
+  {
+    "id": "m31",
+    "year": 2008,
+    "title": "无障碍换乘通道全覆盖",
+    "category": "车站",
+    "description": "全部换乘站完成无障碍通道与直梯改造，轮椅乘客可独立完成换乘。",
+    "importance": 3,
+    "line": "全网"
+  },
+  {
+    "id": "m32",
+    "year": 2011,
+    "title": "全自动驾驶列车试运行",
+    "category": "车辆",
+    "description": "5号线列车实现全自动驾驶试运行，司机转为随车值守，列车准点率进一步提升。",
+    "importance": 5,
+    "line": "5号线"
+  },
+  {
+    "id": "m33",
+    "year": 2014,
+    "title": "车地宽带通信试点",
+    "category": "技术",
+    "description": "5号线试点车地宽带通信，列车运行状态与视频画面实时回传控制中心。",
+    "importance": 3,
+    "line": "5号线"
+  },
+  {
+    "id": "m34",
+    "year": 2015,
+    "title": "海滨新城站启用",
+    "category": "车站",
+    "description": "海滨新城站启用并与滨海步道直连，成为市民周末亲海出行的主要门户。",
+    "importance": 3,
+    "line": "4号线"
+  },
+  {
+    "id": "m35",
+    "year": 2017,
+    "title": "扫码乘车全面上线",
+    "category": "运营",
+    "description": "全网闸机支持手机扫码乘车，乘客无需购票或办卡即可进站。",
+    "importance": 3,
+    "line": "全网"
+  },
+  {
+    "id": "m36",
+    "year": 2020,
+    "title": "市域铁路S1线开通",
+    "category": "线路开通",
+    "description": "市域铁路S1线连接主城区与临港卫星城，最高时速140公里，通勤圈扩大至60公里。",
+    "importance": 4,
+    "line": "S1线"
+  },
+  {
+    "id": "m37",
+    "year": 2022,
+    "title": "智慧车站示范站启用",
+    "category": "车站",
+    "description": "智慧车站示范站启用，集成客流热力图、智能客服与设备健康监测。",
+    "importance": 3,
+    "line": "S1线"
+  },
+  {
+    "id": "m38",
+    "year": 2023,
+    "title": "碳纤维车体列车上线",
+    "category": "车辆",
+    "description": "碳纤维复合材料车体列车在S1线上线，整车减重约15%，能耗同步下降。",
+    "importance": 4,
+    "line": "S1线"
+  },
+  {
+    "id": "m39",
+    "year": 2024,
+    "title": "数字孪生调度平台投用",
+    "category": "技术",
+    "description": "数字孪生调度平台投用，路网运行状态以三维模型实时呈现并支持故障推演。",
+    "importance": 4,
+    "line": "全网"
+  },
+  {
+    "id": "m40",
+    "year": 2025,
+    "title": "跨线直通运营试点",
+    "category": "运营",
+    "description": "4号线与S1线试点跨线直通运营，部分乘客无需换乘即可跨区出行。",
+    "importance": 3,
+    "line": "全网"
+  },
+  {
+    "id": "m41",
+    "year": 2026,
+    "title": "6号线全线贯通",
+    "category": "线路开通",
+    "description": "6号线全线贯通，临港市轨道交通总里程达到286公里，恰逢轨道交通开通百年。",
+    "importance": 5,
+    "line": "6号线"
+  }
+]

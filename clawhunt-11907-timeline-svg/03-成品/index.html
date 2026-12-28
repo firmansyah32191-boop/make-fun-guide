@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>临港市轨道交通百年 · 1926—2026</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161c26; --panel2:#1c2431; --line:#2a3444;
+    --text:#e8e4d8; --muted:#9aa3b2; --gold:#e8b34b; --gold-dim:#8a6d2f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    min-height:100vh;padding:20px clamp(12px,3vw,36px) 28px}
+  header{text-align:center;padding:10px 0 16px;border-bottom:1px solid var(--gold-dim);margin-bottom:16px}
+  header .kicker{letter-spacing:.5em;font-size:12px;color:var(--gold);margin-bottom:8px}
+  header h1{font-size:clamp(22px,4vw,36px);font-weight:700;letter-spacing:.08em}
+  header p{color:var(--muted);margin-top:8px;font-size:14px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;
+    padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s}
+  button:hover{border-color:var(--gold)}
+  button.primary{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700;min-width:96px}
+  button.primary:hover{background:#f2c464}
+  .year-display{font-size:22px;font-weight:700;color:var(--gold);min-width:76px;text-align:center;
+    font-variant-numeric:tabular-nums}
+  input[type=range]{accent-color:var(--gold);width:min(220px,40vw)}
+  input[type=search]{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;
+    padding:8px 12px;font-size:14px;font-family:inherit;width:min(220px,60vw)}
+  input[type=search]:focus{outline:none;border-color:var(--gold)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 14px;font-size:13px;
+    background:var(--panel);border:1px solid var(--line);cursor:pointer;color:var(--muted);user-select:none}
+  .chip .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .chip.on{color:var(--text);border-color:currentColor}
+  .chip.off{opacity:.45}
+  .chip.off .dot{background:#555 !important}
+  .stats{display:flex;flex-wrap:wrap;gap:8px 22px;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+  .stats b{color:var(--gold);font-variant-numeric:tabular-nums}
+  .stats .cat-counts{display:flex;flex-wrap:wrap;gap:4px 14px}
+  .stage-wrap{position:relative;background:radial-gradient(1200px 500px at 50% 0%,#18202e 0%,var(--panel) 60%);
+    border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  #stage{display:block;width:100%;height:540px;cursor:grab;touch-action:none}
+  #stage.dragging{cursor:grabbing}
+  .node{cursor:pointer}
+  .node circle.core{stroke:#0d1117;stroke-width:2;transition:opacity .3s}
+  .node.dim circle.core{opacity:.18}
+  .node.dim text{opacity:.25}
+  .node.lit circle.core{filter:drop-shadow(0 0 6px rgba(232,179,75,.55))}
+  .node.selected circle.ring{stroke:var(--gold);stroke-width:2.5;fill:none}
+  .node text{fill:var(--text);font-size:11px;text-anchor:middle;pointer-events:none}
+  .node text.year{fill:var(--muted);font-size:10px}
+  .lane-label{fill:var(--muted);font-size:12px;font-weight:600}
+  .tick-label{fill:var(--muted);font-size:11px;text-anchor:middle;font-variant-numeric:tabular-nums}
+  .detail{position:absolute;top:14px;right:14px;width:min(320px,calc(100% - 28px));background:rgba(22,28,38,.96);
+    border:1px solid var(--gold-dim);border-radius:12px;padding:16px 18px;box-shadow:0 12px 32px rgba(0,0,0,.5);
+    display:none;z-index:5}
+  .detail.show{display:block}
+  .detail .close{position:absolute;top:8px;right:8px;padding:2px 10px;font-size:16px;line-height:1.4}
+  .detail .d-year{font-size:30px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+  .detail h2{font-size:18px;margin:4px 0 10px;padding-right:28px}
+  .detail .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .detail .tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted)}
+  .detail .tag.cat{color:var(--text)}
+  .detail p{font-size:14px;line-height:1.75;color:#cfd4de}
+  .detail .stars{color:var(--gold);letter-spacing:.2em;font-size:13px}
+  .minimap-wrap{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px 4px}
+  .minimap-wrap .cap{font-size:12px;color:var(--muted);margin-bottom:2px}
+  #minimap{display:block;width:100%;height:58px;cursor:pointer}
+  footer{margin-top:14px;color:var(--muted);font-size:12px;text-align:center;line-height:1.8}
+  @media (max-width:760px){
+    #stage{height:480px}
+    .detail{position:static;width:auto;margin:10px;display:none}
+    .detail.show{display:block}
+    .year-display{font-size:18px;min-width:60px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">城市博物馆 · 数字展陈</div>
+  <h1>临港市轨道交通百年</h1>
+  <p>1926 — 2026 · 从第一条线路到286公里路网（虚构城市与虚构史料，见素材说明）</p>
+</header>
+
+<div class="toolbar">
+  <div class="group">
+    <button id="btn-play" class="primary" aria-label="播放或暂停">▶ 播放</button>
+    <button id="btn-speed" aria-label="切换播放速度">速度 1×</button>
+    <div class="year-display" id="year-display">2026</div>
+    <input type="range" id="seek" min="1926" max="2026" step="0.1" value="2026" aria-label="按年份定位">
+  </div>
+  <div class="group">
+    <button id="btn-zoom-out" aria-label="缩小">－ 缩小</button>
+    <span id="zoom-label" style="color:var(--muted);font-size:13px;min-width:44px;text-align:center">1.0×</span>
+    <button id="btn-zoom-in" aria-label="放大">＋ 放大</button>
+    <button id="btn-reset" aria-label="重置视图">重置视图</button>
+    <input type="search" id="search" placeholder="搜索里程碑标题…" aria-label="搜索里程碑标题">
+  </div>
+</div>
+
+<div class="chips" id="chips" role="group" aria-label="类别筛选"></div>
+
+<div class="stats" id="stats" aria-live="polite"></div>
+
+<div class="stage-wrap">
+  <svg id="stage" role="img" aria-label="临港市轨道交通百年时间线"></svg>
+  <aside class="detail" id="detail" aria-live="polite">
+    <button class="close" id="detail-close" aria-label="关闭详情">×</button>
+    <div class="d-year" id="d-year"></div>
+    <h2 id="d-title"></h2>
+    <div class="meta">
+      <span class="tag cat" id="d-cat"></span>
+      <span class="tag" id="d-line"></span>
+      <span class="tag stars" id="d-stars"></span>
+    </div>
+    <p id="d-desc"></p>
+  </aside>
+</div>
+
+<div class="minimap-wrap">
+  <div class="cap">概览（点击任意位置跳转）</div>
+  <svg id="minimap" role="img" aria-label="时间线概览条带"></svg>
+</div>
+
+<footer>
+  操作：滚轮缩放 · 拖拽平移 · 点击节点看详情 · 键盘 ←/→ 切换节点 · Esc 关闭详情<br>
+  本页为单文件零依赖作品，数据与文案均为原创虚构。
+</footer>
+
+<script>
+"use strict";
+const DATA = [{"id": "m01", "year": 1926, "title": "1号线首段通车", "category": "线路开通", "description": "临港市第一条轨道交通线路在旧码头与中央车站之间开通，全长6.4公里，设站7座，城市由此进入轨道交通时代。", "importance": 5, "line": "1号线"}, {"id": "m02", "year": 1928, "title": "中央车站落成", "category": "车站", "description": "中央车站主体建筑竣工，钟楼与拱形站厅成为城市地标，站内设有当时全市唯一的地下换乘通道。", "importance": 3, "line": "1号线"}, {"id": "m03", "year": 1931, "title": "首批木质车厢投入运营", "category": "车辆", "description": "首批12节本地组装的木质车厢上线，单节载客约80人，车厢内饰采用临港本地木材。", "importance": 3, "line": "1号线"}, {"id": "m04", "year": 1935, "title": "手动闭塞信号系统启用", "category": "技术", "description": "全线启用手动闭塞信号与路签交接制度，列车最小间隔由15分钟缩短至8分钟。", "importance": 2, "line": "全网"}, {"id": "m05", "year": 1938, "title": "首套通勤月票发行", "category": "运营", "description": "面向码头与纺织厂工人的通勤月票首次发行，月票价格相当于普通工人两日工资。", "importance": 2, "line": "全网"}, {"id": "m06", "year": 1942, "title": "临港码头站扩建", "category": "车站", "description": "码头站站台延长至120米并增设货运支线接口，实现客货分流。", "importance": 3, "line": "1号线"}, {"id": "m07", "year": 1945, "title": "全线恢复双向运营", "category": "运营", "description": "经过集中抢修，全线恢复双向运营，首班恢复列车在中央车站举行简短仪式。", "importance": 3, "line": "全网"}, {"id": "m08", "year": 1947, "title": "2号线一期开通", "category": "线路开通", "description": "2号线一期连接老城与城西工业区，全长9.1公里，首次实现与1号线在中央车站换乘。", "importance": 4, "line": "2号线"}, {"id": "m09", "year": 1950, "title": "国产钢制车厢下线", "category": "车辆", "description": "临港车辆厂首批钢制车厢下线，车体强度与防火性能显著提升，逐步替代木质车厢。", "importance": 3, "line": "2号线"}, {"id": "m10", "year": 1952, "title": "工人新村站启用", "category": "车站", "description": "服务城西职工居住区的工人新村站启用，早高峰增开大站快车停靠该站。", "importance": 2, "line": "2号线"}, {"id": "m11", "year": 1954, "title": "电力牵引改造完成", "category": "技术", "description": "全网完成由蒸汽机车向电力牵引的改造，列车加速性能提升，隧道内空气质量明显改善。", "importance": 4, "line": "全网"}, {"id": "m12", "year": 1957, "title": "夜间列车服务开通", "category": "运营", "description": "1号线开通至午夜的夜间列车服务，方便码头夜班工人与剧院散场观众出行。", "importance": 2, "line": "1号线"}, {"id": "m13", "year": 1959, "title": "2号线北延段开通", "category": "线路开通", "description": "2号线向北延伸至纺织城，新增3座车站，城北居民首次接入轨道交通网。", "importance": 3, "line": "2号线"}, {"id": "m14", "year": 1960, "title": "环线东段贯通", "category": "线路开通", "description": "环线东段建成通车，连接码头、中央车站与城东新区，初步形成环形骨架。", "importance": 4, "line": "环线"}, {"id": "m15", "year": 1963, "title": "大学城站启用", "category": "车站", "description": "大学城站随临港大学新校区同步启用，站厅墙面镶嵌学生创作的陶板壁画。", "importance": 3, "line": "环线"}, {"id": "m16", "year": 1966, "title": "空调试验车上线", "category": "车辆", "description": "一列加装车载空调的试验车在环线试运行，夏季车厢温度可降低约6摄氏度。", "importance": 2, "line": "环线"}, {"id": "m17", "year": 1969, "title": "无线调度系统投用", "category": "技术", "description": "列车无线调度电话系统投用，调度员首次可与运行中的司机直接通话。", "importance": 3, "line": "全网"}, {"id": "m18", "year": 1972, "title": "票价分区制度实施", "category": "运营", "description": "全网实施按区间计价的分区票价，长距离出行票价封顶，短途票价下调。", "importance": 2, "line": "全网"}, {"id": "m19", "year": 1975, "title": "3号线跨江段通车", "category": "线路开通", "description": "3号线跨江隧道建成通车，江南江北首次由轨道交通直接连通，跨江通勤时间缩短至12分钟。", "importance": 5, "line": "3号线"}, {"id": "m20", "year": 1978, "title": "江北枢纽站建成", "category": "车站", "description": "江北枢纽站集轨道交通、长途汽车与轮渡于一体，成为江北地区最大的综合交通枢纽。", "importance": 4, "line": "3号线"}, {"id": "m21", "year": 1979, "title": "旅游观光专列开行", "category": "运营", "description": "环线周末开行旅游观光专列，沿途讲解城市历史，首年接待乘客超过20万人次。", "importance": 2, "line": "环线"}, {"id": "m22", "year": 1981, "title": "六节编组列车普及", "category": "车辆", "description": "主力线路全面采用六节编组列车，单列运能提升至约1400人。", "importance": 3, "line": "3号线"}, {"id": "m23", "year": 1984, "title": "自动售票机试点", "category": "技术", "description": "中央车站与江北枢纽站试点自动售票机，支持硬币与纸币，排队购票时间明显缩短。", "importance": 3, "line": "全网"}, {"id": "m24", "year": 1987, "title": "换乘优惠政策推出", "category": "运营", "description": "推出30分钟内换乘票价优惠，鼓励乘客通过换乘到达目的地，路网客流分布更均衡。", "importance": 2, "line": "全网"}, {"id": "m25", "year": 1990, "title": "机场线开通", "category": "线路开通", "description": "机场线连接中央车站与临港国际机场，全程28分钟，设行李专用车厢。", "importance": 4, "line": "机场线"}, {"id": "m26", "year": 1993, "title": "市博物馆站主题装修", "category": "车站", "description": "市博物馆站完成主题装修，站厅以轨道交通百年藏品复制件为装饰元素。", "importance": 3, "line": "2号线"}, {"id": "m27", "year": 1996, "title": "不锈钢车体列车交付", "category": "车辆", "description": "首批不锈钢车体列车交付机场线，车体免涂装、耐腐蚀，维护周期延长一倍。", "importance": 3, "line": "机场线"}, {"id": "m28", "year": 1999, "title": "移动闭塞信号升级", "category": "技术", "description": "主力线路升级为基于通信的移动闭塞信号系统，最小行车间隔缩短至2分钟。", "importance": 4, "line": "全网"}, {"id": "m29", "year": 2002, "title": "智能交通卡全网通用", "category": "运营", "description": "非接触式智能交通卡在全网启用，乘客刷卡进出站，月票与分区票价自动结算。", "importance": 4, "line": "全网"}, {"id": "m30", "year": 2005, "title": "4号线与5号线同日开通", "category": "线路开通", "description": "4号线与5号线同日开通，路网总里程突破150公里，换乘站增至14座。", "importance": 5, "line": "4号线"}, {"id": "m31", "year": 2008, "title": "无障碍换乘通道全覆盖", "category": "车站", "description": "全部换乘站完成无障碍通道与直梯改造，轮椅乘客可独立完成换乘。", "importance": 3, "line": "全网"}, {"id": "m32", "year": 2011, "title": "全自动驾驶列车试运行", "category": "车辆", "description": "5号线列车实现全自动驾驶试运行，司机转为随车值守，列车准点率进一步提升。", "importance": 5, "line": "5号线"}, {"id": "m33", "year": 2014, "title": "车地宽带通信试点", "category": "技术", "description": "5号线试点车地宽带通信，列车运行状态与视频画面实时回传控制中心。", "importance": 3, "line": "5号线"}, {"id": "m34", "year": 2015, "title": "海滨新城站启用", "category": "车站", "description": "海滨新城站启用并与滨海步道直连，成为市民周末亲海出行的主要门户。", "importance": 3, "line": "4号线"}, {"id": "m35", "year": 2017, "title": "扫码乘车全面上线", "category": "运营", "description": "全网闸机支持手机扫码乘车，乘客无需购票或办卡即可进站。", "importance": 3, "line": "全网"}, {"id": "m36", "year": 2020, "title": "市域铁路S1线开通", "category": "线路开通", "description": "市域铁路S1线连接主城区与临港卫星城，最高时速140公里，通勤圈扩大至60公里。", "importance": 4, "line": "S1线"}, {"id": "m37", "year": 2022, "title": "智慧车站示范站启用", "category": "车站", "description": "智慧车站示范站启用，集成客流热力图、智能客服与设备健康监测。", "importance": 3, "line": "S1线"}, {"id": "m38", "year": 2023, "title": "碳纤维车体列车上线", "category": "车辆", "description": "碳纤维复合材料车体列车在S1线上线，整车减重约15%，能耗同步下降。", "importance": 4, "line": "S1线"}, {"id": "m39", "year": 2024, "title": "数字孪生调度平台投用", "category": "技术", "description": "数字孪生调度平台投用，路网运行状态以三维模型实时呈现并支持故障推演。", "importance": 4, "line": "全网"}, {"id": "m40", "year": 2025, "title": "跨线直通运营试点", "category": "运营", "description": "4号线与S1线试点跨线直通运营，部分乘客无需换乘即可跨区出行。", "importance": 3, "line": "全网"}, {"id": "m41", "year": 2026, "title": "6号线全线贯通", "category": "线路开通", "description": "6号线全线贯通，临港市轨道交通总里程达到286公里，恰逢轨道交通开通百年。", "importance": 5, "line": "6号线"}];
+const CATEGORIES = ["线路开通","车辆","车站","技术","运营"];
+const COLORS = {"线路开通":"#e8b34b","车辆":"#4cc2ff","车站":"#7ee08a","技术":"#c792ea","运营":"#ff8a7a"};
+const YEAR_MIN = 1926, YEAR_MAX = 2026, SPAN = YEAR_MAX - YEAR_MIN;
+const PLAY_MS = 20000;               // 1× 速度下全程 20 秒
+const SPEEDS = [0.5, 1, 2, 4];
+
+const stage = document.getElementById("stage");
+const minimap = document.getElementById("minimap");
+const detail = document.getElementById("detail");
+const yearDisplay = document.getElementById("year-display");
+const seekBar = document.getElementById("seek");
+const zoomLabel = document.getElementById("zoom-label");
+const statsEl = document.getElementById("stats");
+const btnPlay = document.getElementById("btn-play");
+const btnSpeed = document.getElementById("btn-speed");
+
+let zoom = 1, panX = 0;
+let currentYear = YEAR_MAX;
+let playing = false, speedIdx = 1, rafId = null, lastTs = null;
+let selectedId = null;
+const activeCats = new Set(CATEGORIES);
+let query = "";
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function filtered(){
+  return DATA.filter(m => activeCats.has(m.category) && (!query || m.title.includes(query)));
+}
+function metrics(){
+  const W = stage.clientWidth || 960, H = stage.clientHeight || 540;
+  return { W, H, margin: 76, baseW: Math.max(200, W - 152) };
+}
+function xOf(year, mt){
+  mt = mt || metrics();
+  return mt.margin + (year - YEAR_MIN) / SPAN * mt.baseW * zoom + panX;
+}
+function yearAtX(x, mt){
+  mt = mt || metrics();
+  return YEAR_MIN + (x - mt.margin - panX) / (mt.baseW * zoom) * SPAN;
+}
+function laneY(cat, mt){
+  const top = 96, bottom = mt.H - 56;
+  return top + CATEGORIES.indexOf(cat) * (bottom - top) / (CATEGORIES.length - 1);
+}
+function clampPan(mt){
+  const contentW = mt.baseW * zoom;
+  const minPan = Math.min(0, mt.W - 2 * mt.margin - contentW) - 120;
+  panX = clamp(panX, minPan, 240);
+}
+function tickStep(){
+  if (zoom < 1.4) return 20;
+  if (zoom < 2.8) return 10;
+  if (zoom < 5.5) return 5;
+  return 2;
+}
+
+function render(){
+  const mt = metrics();
+  clampPan(mt);
+  const vis = filtered().slice().sort((a,b) => a.year - b.year);
+  const parts = [];
+
+  // 泳道背景与引导线
+  CATEGORIES.forEach((cat, i) => {
+    const y = laneY(cat, mt);
+    if (i % 2 === 0) parts.push(`<rect x="0" y="${y-34}" width="${mt.W}" height="68" fill="rgba(255,255,255,0.022)"/>`);
+    parts.push(`<line x1="0" y1="${y}" x2="${mt.W}" y2="${y}" stroke="#2a3444" stroke-width="1" stroke-dasharray="3 5"/>`);
+  });
+
+  // 年份刻度（自适应步长）与纵向网格
+  const step = tickStep();
+  const firstTick = Math.ceil(YEAR_MIN / step) * step;
+  for (let y = firstTick; y <= YEAR_MAX; y += step){
+    const x = xOf(y, mt);
+    if (x < -60 || x > mt.W + 60) continue;
+    parts.push(`<line x1="${x}" y1="52" x2="${x}" y2="${mt.H-40}" stroke="rgba(154,163,178,0.10)"/>`);
+    parts.push(`<line x1="${x}" y1="40" x2="${x}" y2="52" stroke="#8a6d2f" stroke-width="2"/>`);
+    parts.push(`<text class="tick-label" x="${x}" y="32">${y}</text>`);
+  }
+  // 主轴
+  parts.push(`<line x1="0" y1="46" x2="${mt.W}" y2="46" stroke="#e8b34b" stroke-width="2.5"/>`);
+
+  // 连线（按年份顺序连接可见节点，播放时以 stroke-dashoffset 生长）
+  if (vis.length > 1){
+    const d = vis.map((m,i) => `${i===0?"M":"L"}${xOf(m.year,mt).toFixed(1)},${laneY(m.category,mt).toFixed(1)}`).join(" ");
+    parts.push(`<path id="growth" d="${d}" fill="none" stroke="rgba(232,179,75,0.65)" stroke-width="2" stroke-linejoin="round"/>`);
+  }
+
+  // 播放头
+  const px = xOf(currentYear, mt);
+  if (px >= -20 && px <= mt.W + 20){
+    parts.push(`<line x1="${px}" y1="46" x2="${px}" y2="${mt.H-40}" stroke="#e8b34b" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.8"/>`);
+    parts.push(`<circle cx="${px}" cy="46" r="5" fill="#e8b34b"/>`);
+  }
+
+  // 节点
+  vis.forEach((m, i) => {
+    const x = xOf(m.year, mt), y = laneY(m.category, mt);
+    if (x < -80 || x > mt.W + 80) return;
+    const r = 4 + m.importance * 2.2;
+    const lit = m.year <= currentYear;
+    const sel = m.id === selectedId;
+    const titleY = (i % 2 === 0) ? y - r - 8 : y + r + 20;
+    const yearY  = (i % 2 === 0) ? y + r + 15 : y - r - 8;
+    parts.push(
+      `<g class="node ${lit ? "lit" : "dim"}${sel ? " selected" : ""}" data-id="${m.id}" tabindex="-1" role="button" aria-label="${m.year}年 ${esc(m.title)}">` +
+      (sel ? `<circle class="ring" cx="${x}" cy="${y}" r="${r+6}"/>` : "") +
+      `<circle class="core" cx="${x}" cy="${y}" r="${r}" fill="${COLORS[m.category]}"/>` +
+      (m.importance >= 4 ? `<text x="${x}" y="${titleY}">${esc(m.title)}</text>` : "") +
+      `<text class="year" x="${x}" y="${yearY}">${m.year}</text></g>`
+    );
+  });
+
+  // 泳道标签（固定于左侧，不随平移）
+  CATEGORIES.forEach(cat => {
+    const y = laneY(cat, mt);
+    parts.push(`<rect x="0" y="${y-13}" width="68" height="26" fill="rgba(13,17,23,0.82)"/>`);
+    parts.push(`<circle cx="14" cy="${y}" r="5" fill="${COLORS[cat]}"/>`);
+    parts.push(`<text class="lane-label" x="25" y="${y+4}">${cat}</text>`);
+  });
+
+  stage.setAttribute("viewBox", `0 0 ${mt.W} ${mt.H}`);
+  stage.innerHTML = parts.join("");
+
+  // 连线生长：按当前年份进度设置 dashoffset
+  const growth = stage.querySelector("#growth");
+  if (growth){
+    const len = growth.getTotalLength();
+    const progress = clamp((currentYear - YEAR_MIN) / SPAN, 0, 1);
+    growth.style.strokeDasharray = String(len);
+    growth.style.strokeDashoffset = String(len * (1 - progress));
+  }
+
+  renderMinimap(mt);
+  renderStats(vis);
+  yearDisplay.textContent = String(Math.floor(currentYear));
+  if (document.activeElement !== seekBar) seekBar.value = String(currentYear);
+  zoomLabel.textContent = zoom.toFixed(1) + "×";
+}
+
+function renderMinimap(mt){
+  const W = minimap.clientWidth || mt.W, H = 58, m = 14;
+  const mx = year => m + (year - YEAR_MIN) / SPAN * (W - 2*m);
+  const parts = [`<line x1="${m}" y1="${H/2}" x2="${W-m}" y2="${H/2}" stroke="#2a3444" stroke-width="2"/>`];
+  // 当前视口范围
+  const y0 = clamp(yearAtX(0, mt), YEAR_MIN, YEAR_MAX);
+  const y1 = clamp(yearAtX(mt.W, mt), YEAR_MIN, YEAR_MAX);
+  parts.push(`<rect x="${mx(y0)}" y="4" width="${Math.max(6, mx(y1)-mx(y0))}" height="${H-8}" fill="rgba(232,179,75,0.13)" stroke="#8a6d2f" rx="4"/>`);
+  filtered().forEach(item => {
+    const lane = CATEGORIES.indexOf(item.category);
+    const y = 10 + lane * (H - 20) / (CATEGORIES.length - 1);
+    const lit = item.year <= currentYear;
+    parts.push(`<circle cx="${mx(item.year)}" cy="${y}" r="${2 + item.importance * 0.7}" fill="${COLORS[item.category]}" opacity="${lit ? 1 : 0.25}"/>`);
+  });
+  const px = mx(clamp(currentYear, YEAR_MIN, YEAR_MAX));
+  parts.push(`<line x1="${px}" y1="2" x2="${px}" y2="${H-2}" stroke="#e8b34b" stroke-width="1.5"/>`);
+  [1926,1950,1975,2000,2026].forEach(y =>
+    parts.push(`<text class="tick-label" x="${mx(y)}" y="${H-1}" font-size="9">${y}</text>`));
+  minimap.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  minimap.innerHTML = parts.join("");
+}
+
+function renderStats(vis){
+  const counts = {};
+  CATEGORIES.forEach(c => counts[c] = 0);
+  vis.forEach(m => counts[m.category]++);
+  const spanTxt = vis.length
+    ? `${Math.min(...vis.map(m=>m.year))}—${Math.max(...vis.map(m=>m.year))}（${Math.max(...vis.map(m=>m.year))-Math.min(...vis.map(m=>m.year))}年）`
+    : "—";
+  statsEl.innerHTML =
+    `<span>可见节点 <b>${vis.length}</b> / 共 ${DATA.length} 个</span>` +
+    `<span>时间跨度 <b>${spanTxt}</b></span>` +
+    `<span class="cat-counts">` +
+    CATEGORIES.map(c => `<span><span style="color:${COLORS[c]}">●</span> ${c} <b>${counts[c]}</b></span>`).join("") +
+    `</span>`;
+}
+
+// ---------- 筛选 chips ----------
+const chipsEl = document.getElementById("chips");
+CATEGORIES.forEach(cat => {
+  const b = document.createElement("button");
+  b.className = "chip on";
+  b.style.color = COLORS[cat];
+  b.innerHTML = `<span class="dot" style="background:${COLORS[cat]}"></span>${cat}`;
+  b.setAttribute("aria-pressed", "true");
+  b.addEventListener("click", () => {
+    if (activeCats.has(cat)) activeCats.delete(cat); else activeCats.add(cat);
+    const on = activeCats.has(cat);
+    b.classList.toggle("on", on);
+    b.classList.toggle("off", !on);
+    b.setAttribute("aria-pressed", String(on));
+    render();
+  });
+  chipsEl.appendChild(b);
+});
+
+document.getElementById("search").addEventListener("input", e => {
+  query = e.target.value.trim();
+  render();
+});
+
+// ---------- 缩放 / 平移 ----------
+function setZoom(level, anchorX){
+  const mt = metrics();
+  const ax = (anchorX == null) ? mt.W / 2 : anchorX;
+  const anchorYear = yearAtX(ax, mt);
+  zoom = clamp(level, 0.5, 8);
+  panX = ax - mt.margin - (anchorYear - YEAR_MIN) / SPAN * mt.baseW * zoom;
+  render();
+}
+document.getElementById("btn-zoom-in").addEventListener("click", () => setZoom(zoom * 1.3));
+document.getElementById("btn-zoom-out").addEventListener("click", () => setZoom(zoom / 1.3));
+document.getElementById("btn-reset").addEventListener("click", () => { zoom = 1; panX = 0; render(); });
+
+stage.addEventListener("wheel", e => {
+  e.preventDefault();
+  const rect = stage.getBoundingClientRect();
+  setZoom(zoom * Math.exp(-e.deltaY * 0.0012), e.clientX - rect.left);
+}, { passive:false });
+
+let drag = null;
+stage.addEventListener("pointerdown", e => {
+  drag = { x: e.clientX, panX, moved: false };
+  stage.setPointerCapture(e.pointerId);
+  stage.classList.add("dragging");
+});
+stage.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx) > 4) drag.moved = true;
+  if (drag.moved){ panX = drag.panX + dx; render(); }
+});
+stage.addEventListener("pointerup", e => {
+  const wasDrag = drag && drag.moved;
+  drag = null;
+  stage.classList.remove("dragging");
+  if (!wasDrag){
+    const g = e.target.closest ? e.target.closest(".node") : null;
+    if (g) select(g.getAttribute("data-id"), false);
+  }
+});
+stage.addEventListener("pointercancel", () => { drag = null; stage.classList.remove("dragging"); });
+
+// minimap 点击跳转
+minimap.addEventListener("click", e => {
+  const rect = minimap.getBoundingClientRect();
+  const W = minimap.clientWidth, m = 14;
+  const ratio = clamp((e.clientX - rect.left - m) / (W - 2*m), 0, 1);
+  const year = YEAR_MIN + ratio * SPAN;
+  const mt = metrics();
+  panX = mt.W/2 - mt.margin - (year - YEAR_MIN) / SPAN * mt.baseW * zoom;
+  render();
+});
+
+// ---------- 详情面板 ----------
+function select(id, panTo){
+  const item = DATA.find(m => m.id === id);
+  if (!item) return false;
+  selectedId = id;
+  document.getElementById("d-year").textContent = item.year + " 年";
+  document.getElementById("d-title").textContent = item.title;
+  const catEl = document.getElementById("d-cat");
+  catEl.textContent = item.category;
+  catEl.style.borderColor = COLORS[item.category];
+  document.getElementById("d-line").textContent = "所属线路：" + item.line;
+  document.getElementById("d-stars").textContent =
+    "重要度 " + "★".repeat(item.importance) + "☆".repeat(5 - item.importance);
+  document.getElementById("d-desc").textContent = item.description;
+  detail.classList.add("show");
+  if (panTo){
+    const mt = metrics();
+    const x = xOf(item.year, mt);
+    if (x < 90 || x > mt.W - 90)
+      panX += mt.W/2 - x;
+  }
+  render();
+  return true;
+}
+function closeDetail(){
+  selectedId = null;
+  detail.classList.remove("show");
+  render();
+}
+document.getElementById("detail-close").addEventListener("click", closeDetail);
+
+document.addEventListener("keydown", e => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (e.key === "Escape"){ closeDetail(); return; }
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const vis = filtered().slice().sort((a,b) => a.year - b.year);
+  if (!vis.length) return;
+  e.preventDefault();
+  let idx = vis.findIndex(m => m.id === selectedId);
+  if (idx < 0) idx = (e.key === "ArrowRight") ? 0 : vis.length - 1;
+  else idx = clamp(idx + (e.key === "ArrowRight" ? 1 : -1), 0, vis.length - 1);
+  select(vis[idx].id, true);
+});
+
+// ---------- 播放动画 ----------
+function play(){
+  if (playing) return;
+  if (currentYear >= YEAR_MAX) currentYear = YEAR_MIN;
+  playing = true;
+  lastTs = null;
+  btnPlay.textContent = "⏸ 暂停";
+  rafId = requestAnimationFrame(stepPlay);
+}
+function pause(){
+  playing = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+  btnPlay.textContent = "▶ 播放";
+}
+function stepPlay(ts){
+  if (!playing) return;
+  if (lastTs == null) lastTs = ts;
+  const dt = ts - lastTs;
+  lastTs = ts;
+  currentYear += dt / PLAY_MS * SPAN * SPEEDS[speedIdx];
+  if (currentYear >= YEAR_MAX){
+    currentYear = YEAR_MAX;
+    render();
+    pause();
+    return;
+  }
+  render();
+  rafId = requestAnimationFrame(stepPlay);
+}
+btnPlay.addEventListener("click", () => playing ? pause() : play());
+btnSpeed.addEventListener("click", () => {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  btnSpeed.textContent = "速度 " + SPEEDS[speedIdx] + "×";
+});
+seekBar.addEventListener("input", e => {
+  currentYear = clamp(parseFloat(e.target.value), YEAR_MIN, YEAR_MAX);
+  render();
+});
+
+window.addEventListener("resize", render);
+render();
+
+// ---------- 自动化测试接口 ----------
+window.__timelineTest = {
+  count: () => DATA.length,
+  visibleCount: () => filtered().length,
+  play, pause,
+  seek: year => { currentYear = clamp(Number(year), YEAR_MIN, YEAR_MAX); render(); return currentYear; },
+  zoom: level => { setZoom(Number(level)); return zoom; },
+  select: id => select(id, true),
+  state: () => ({ zoom, panX, currentYear, playing, selectedId, speed: SPEEDS[speedIdx] })
+};
+</script>
+</body>
+</html>
